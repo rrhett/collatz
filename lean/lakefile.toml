@@ -1,0 +1,6 @@
+name = "collatz_lean"
+version = "0.1.0"
+defaultTargets = ["CollatzLean"]
+
+[[lean_lib]]
+name = "CollatzLean"

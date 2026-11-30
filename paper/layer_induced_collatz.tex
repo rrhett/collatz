@@ -1,0 +1,593 @@
+\documentclass[11pt]{amsart}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Ztwo}{\mathbb{Z}_2}
+\newcommand{\Zthree}{\mathbb{Z}_3}
+\newcommand{\odd}{\mathbb{Z}_{\ge 1}^{\mathrm{odd}}}
+\newcommand{\valtwo}{\nu_2}
+
+\title[A Layer-Induced Reduction of the Collatz Map]{A Layer-Induced Reduction of the Collatz Map:\\
+Generalized $h$-Cycle Bounds, $\Omega(N^{2/3})$ Density,\\
+and a Pure Lean~4 Formalization}
+
+\author{Rhett S. Robinson}
+\date{\today}
+
+\begin{document}
+
+\begin{abstract}
+We study an induced first-return reduction $\Phi : \Z_{\ge 0} \to \Z_{\ge 0}$ of the odd Collatz (Syracuse) map obtained by partitioning the odd positive integers into layers $L_n(k)$ modulo $4x+1$ and dual-node coalescence. The Collatz conjecture is equivalent to the connectivity of the backward tree of $\Phi$ to $k = 0$. Within this framework we establish three families of results, all formally verified in zero-dependency Lean~4 (without \texttt{Mathlib}):
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item \emph{Algebraic rigidity and $\Zthree$/$\Ztwo$ duality.} Every achievable reverse composition $F(k) = (2^a k + h)/3^m$ satisfies the barrier $3h < 2^a - 3^m$ and the bound $|h| < \frac{5}{72}\,2^a 3^m$, making $F$ uniquely determined by its domain and codomain congruences via balanced CRT. Compositions of total $(2,3)$-exponents $(A, M)$ biject with binary words in $\{0,1\}^{A-2}$ of Hamming weight $M-1$. In $\Zthree$, shrinking compositions are dense yet cover strictly less than $94\%$ of Haar measure (a fat Cantor complement), while in $\Ztwo$ their measure decays exponentially, recovering Terras's almost-all drop theorem.
+  \item \emph{Generalized $h$-cycle bounds.} Shifting by $-1$ via $k = (x-1)/8$ flips the error sign on $L_1$ steps so that all $L_1$ steps drop out of the cycle product inequality. Parameterizing cycles by the number $h$ of higher-layer ($L_2+$) visits—so that the Simons--de Weger peak count satisfies $m_{\mathrm{SdW}} = h + r$ with $r$ arbitrary $L_1$ steps—we prove a valley-coupled drop bound and a universal $h$-step exponential bound. Combined with Rhin's effective linear-form bound, this rules out all $h \in \{1,2,3\}$ cycles unconditionally (with no external $x_{\min}$ assumption), strictly generalizing Steiner's $1$-cycle and Simons's $2$-cycle theorems to arbitrarily large $m_{\mathrm{SdW}}$. Combined with Barina's verification $x_{\min} \ge 2^{71}$, it eliminates all $h \le 75$ cycles.
+  \item \emph{Unconditional $\Omega(N^{2/3})$ power-law density.} Merging principal and dual $(4x+1)$-orbits eliminates the dead $0 \bmod 3$ residue class of standard odd Collatz, enabling an elementary signed-lag Krasikov--Lagarias telescoping proof of $|\{1 \le k \le N : k \text{ reaches } 0\}| = \Omega(N^{2/3})$ on $\Z/81\Z$.
+\end{enumerate}
+We also document why this reduction does not bypass the classical barriers to the full Collatz conjecture.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+\label{sec:intro}
+
+Let $\odd$ denote the set of positive odd integers, and define the odd Collatz (Syracuse) map $C : \odd \to \odd$ by
+\[
+  C(x) = \frac{3x+1}{2^{\valtwo(3x+1)}},
+\]
+where $\valtwo(n) = \max\{m \ge 0 : 2^m \mid n\}$. The Collatz conjecture asserts that for every $x \in \odd$ there exists $t \ge 0$ with $C^t(x) = 1$. Despite major partial progress—including Terras's density theorem~\cite{Terras1976}, Krasikov--Lagarias power-law lower bounds~\cite{Krasikov1989,KrasikovLagarias2003}, Tao's logarithmic-density result~\cite{Tao2022}, and cycle-elimination bounds by Steiner~\cite{Steiner1977}, Simons~\cite{Simons2005}, Simons--de Weger~\cite{SimonsDeWeger2005}, and Hercher~\cite{Hercher2023}—both the non-existence of non-trivial cycles and the non-existence of divergent orbits remain open.
+
+In this paper we construct a first-return (induced) map $\Phi : \Z_{\ge 0} \to \Z_{\ge 0}$ of $C$ onto its base congruence stratum $L_1$, modulo two elementary coalescences: $C(4x+1) = C(x)$ and $C^2(8k+1) = C^2(16k+3)$. Every odd integer belongs to a unique \emph{layer} $L_n(k)$ ($n \ge 1$, $k \ge 0$) and descends deterministically in $n-1$ odd steps into $L_1$, partitioning $\odd$ into local attraction \emph{basins} $B(k)$ indexed by $k \in \Z_{\ge 0}$.
+
+While $\Phi$ is dynamically conjugate to an induced version of $C$—and therefore inherits the fundamental obstructions to the full conjecture—working in the shifted index coordinate $k = (x-1)/8$ produces two structural payoffs that are not transparent in standard $x$-coordinates:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+  \item \textbf{Sign flip on downward steps.} In standard $x$-coordinates, shifting by $+1$ makes upward ($\valtwo = 1$) steps exact ($x'+1 = \frac{3}{2}(x+1)$), which allows Simons and de Weger to collapse each up-run into a single error factor $(1 + O(1/x_{\min}))$, while every downward step ($\valtwo \ge 2$) still contributes an error factor. In $k$-coordinates, shifting by $-1$ reverses the sign: every $L_1$ reverse map $(2^a k + h)/3$ has $h \ge 0$, so $2^a k \le 3k'$ on every $L_1$ step. Consequently, all $L_1$ steps drop out of the cycle product inequality for free, leaving only the $h$ higher-layer ($L_2+$) visits.
+  \item \textbf{Elimination of the dead $0 \bmod 3$ state.} In standard odd Collatz, multiples of $3$ have no reverse preimages, killing one-third of all residue classes modulo~$3^d$ in Krasikov--Lagarias difference inequalities. Because each base layer $L_1(k)$ contains both $8k+1$ and $16k+3$ together with their forward $(4x+1)$-orbits, every residue class modulo~$3^d$ is active, strictly strengthening small-modulus power-law certificates.
+\end{enumerate}
+
+\subsection*{Summary of Main Results}
+
+\begin{theorem}[Layer-Induced Reduction and Rigidity]
+\label{thm:main-rigidity}
+The odd integers partition uniquely into layers $L_n(k)$, inducing a deterministic return map $\Phi : \Z_{\ge 0} \to \Z_{\ge 0}$ with disjoint backward generations $A_0 = \{0\}$, $A_{i+1} = \Phi^{-1}(A_i) \setminus \{0\}$, such that the Collatz conjecture holds if and only if $\bigcup_{i \ge 0} A_i = \Z_{\ge 0}$. Every achievable composition $F(k) = (2^a k + h)/3^m$ of primitive reverse maps satisfies
+\[
+  3h < 2^a - 3^m \qquad\text{and}\qquad |h| < \frac{5}{72}\,2^a 3^m.
+\]
+In particular, $F$ is uniquely determined by its domain and codomain congruence classes modulo~$3^m$ and modulo~$2^a$, and the set $\Sigma^*(A, M)$ of compositions with total exponents $(A, M)$ has exact cardinality $\binom{A-2}{M-1}$.
+\end{theorem}
+
+\begin{theorem}[$\Zthree$/$\Ztwo$ Measure Duality]
+\label{thm:main-duality}
+The set of $3$-adic residue classes covered by shrinking ($2^a < 3^m$) compositions is dense in $\Zthree$, yet its total $3$-adic Haar measure is strictly less than $0.94 < 1$, leaving a nowhere-dense fat Cantor complement of positive measure. Dually, in $\Ztwo$, the Haar measure of shrinking $2$-adic cylinders of total exponent $A$ satisfies
+\[
+  \mu_{\Ztwo}\bigl(\Sigma^*_{\mathrm{shrink}}(A)\bigr) \le A\left(\frac{49}{50}\right)^A,
+\]
+yielding Terras's almost-all drop theorem for $\Phi$.
+\end{theorem}
+
+\begin{theorem}[Generalized $h$-Cycle Bounds]
+\label{thm:main-hcycles}
+Let $k_0 \to k_1 \to \dots \to k_{d-1} \to k_0$ ($k_i > 0$) be a non-trivial cycle of $\Phi$ with total $(2,3)$-exponents $(A, M)$, $h \ge 1$ higher-layer ($L_2+$) steps of total depth $N$, and $r = d - h$ steps in $L_1$ (so $m_{\mathrm{SdW}} = h + r$). Then:
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item \emph{$L_1$-contraction and $x_{\min}$ bound:} $2^{2M-N-h} < 3^{M-h}$, and if every odd integer in the associated Collatz cycle is at least $x_{\min} \ge 1$, then
+  \[
+    3^M < 2^A \qquad\text{and}\qquad 2^A x_{\min}^h < 3^M (x_{\min} + 2)^h.
+  \]
+  \item \emph{Universal $h$-step exponential bound:} For every integer $x \ge 2$ with $(27^h - 17^h)x \le 10\cdot 17^{h-1} N$,
+  \[
+    2^A (2^{x-1}-1)^h < 3^M (2^{x-1})^h.
+  \]
+  Consequently, for every fixed $h \ge 1$, Rhin's effective linear-form bound~\cite{Rhin1987} implies an explicit finite upper bound $M \le M_{\max}(h)$ (Section~\ref{sec:hcycles}) with no external $x_{\min}$ hypothesis.
+  \item \emph{Explicit eliminations:} Assuming Rhin's bound~\cite{Rhin1987}, there are no non-trivial cycles with $h \in \{1, 2, 3\}$ (for any $r \ge 0$, hence arbitrarily large $m_{\mathrm{SdW}}$). Assuming in addition Barina's verification $x_{\min} \ge 2^{71}$~\cite{Barina2025}, there are no non-trivial cycles with $h \le 75$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Unconditional $\Omega(N^{2/3})$ Power-Law Density]
+\label{thm:main-density}
+There exist explicit constants $C, N_0 \in \Z_{\ge 1}$ such that for all $N \ge N_0$,
+\[
+  C \cdot \bigl|\{1 \le k \le N : k \in \textstyle\bigcup_{i \ge 0} A_i\}\bigr|^3 \ge N^2,
+\]
+i.e., the number of indices $k \le N$ reaching $0$ under $\Phi$ is $\Omega(N^{2/3})$.
+\end{theorem}
+
+All results in Theorems~\ref{thm:main-rigidity}--\ref{thm:main-density} have been formally verified in Lean~4 (zero external dependencies, zero \texttt{sorry}s; see Section~\ref{sec:formalization} for the theorem-to-Lean index and the exact external hypotheses used in Theorem~\ref{thm:main-hcycles}(c)).\footnote{This manuscript is released under CC-BY-4.0; the accompanying Lean~4 formalization and verification script are released under GPLv3.}
+
+\section{The Layer Partition and Induced Return Map}
+\label{sec:layers}
+
+Define the two affine generators $f_4(x) = 4x + 1$ and $f_2(x) = 2x + 1$ on $\odd$.
+
+\begin{lemma}[Elementary Coalescences]
+\label{lem:coalescence}
+For every $x \in \odd$ and $k \in \Z_{\ge 0}$:
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item $C(f_4(x)) = C(x)$;
+  \item $C(8k+1) = 6k+1$ and $C(16k+3) = 24k+5 = f_4(6k+1)$, hence $C^2(8k+1) = C^2(16k+3)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (a), $3(4x+1)+1 = 4(3x+1)$, which multiplies $3x+1$ by $4$ and leaves its odd part unchanged. For (b), $3(8k+1)+1 = 4(6k+1)$ with $6k+1$ odd, while $3(16k+3)+1 = 2(24k+5) = 2 f_4(6k+1)$ with $24k+5$ odd; applying (a) yields $C^2(16k+3) = C(f_4(6k+1)) = C(6k+1) = C^2(8k+1)$.
+\end{proof}
+
+\subsection{Layers and Exact Descent}
+
+For $n \ge 1$, define the modulus $m_n = 2^{n+2}$ and principal residue
+\[
+  r_n = \begin{cases}
+    2^n - 1 & \text{if $n$ is odd},\\
+    3\cdot 2^n - 1 & \text{if $n$ is even}.
+  \end{cases}
+\]
+The first four principal progressions $m_n k + r_n$ are $8k+1$ ($L_1$), $16k+11$ ($L_2$), $32k+7$ ($L_3$), and $64k+47$ ($L_4$).
+
+\begin{definition}[Layers]
+For $n \ge 1$ and $k \in \Z_{\ge 0}$, the \emph{layer} $L_n(k) \subset \odd$ is the sequence $\{a_i\}_{i \ge 0}$ generated by the principal node $a_0 = m_n k + r_n$, the dual node $a_1 = f_2(a_0) = 2a_0 + 1$, and the $f_4$-recurrence $a_i = f_4(a_{i-2})$ for $i \ge 2$.
+\end{definition}
+
+\begin{proposition}[Layer Partition and Descent]
+\label{prop:layer-descent}
+\leavevmode
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item Every $x \in \odd$ belongs to a unique $L_n(k)$ at a unique index $i \ge 0$.
+  \item For $n \ge 2$ and every $x \in L_n(k)$, we have $C(x) \in L_{n-1}(k')$, where
+  \[
+    k' = \begin{cases}
+      3k + 2 & \text{if $n$ is even},\\
+      3k     & \text{if $n$ is odd}.
+    \end{cases}
+  \]
+  In particular, $C^{n-1}(x) \in L_1(k^*)$ with no earlier visit to $L_1$, where $k^* = 3^{n-1} k + \rho_n$ for the arrival residue
+  \[
+    \rho_n = \frac{2\cdot 3^{n-1} - 3 + (-1)^n}{4} \quad\text{($\rho_1=0$, $\rho_2=2$, $\rho_3=6$, $\rho_4=20$, $\dots$)}.
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (a), strip factors of $f_4$ from $x$ until reaching the unique root $x_0 \not\equiv 1 \pmod 4$ (except $x_0 \equiv 1 \pmod 8$, which lies directly in $L_1$). If $x_0 \equiv 1 \pmod 8$ or $x_0 \equiv 3 \pmod{16}$, then $x_0$ is principal or dual in $L_1$. Otherwise $x_0 \equiv 3 \pmod 4$, and writing $x_0 + 1 = 2^s u$ with $u$ odd uniquely determines $n \ge 2$, whether $x_0$ is principal or dual (via $u \bmod 4$), and $k$.
+
+For (b), by Lemma~\ref{lem:coalescence}(a) it suffices to check $a_0$ and $a_1$. Since $r_n \equiv 3 \pmod 4$ for $n \ge 2$, we have $\valtwo(3a_0+1) = 1$, and a direct calculation gives
+\[
+  C(a_0) = \frac{3(2^{n+2}k + r_n) + 1}{2} = 2^{n+1}\cdot 3k + \frac{3r_n+1}{2}.
+\]
+When $n$ is even, $(3r_n+1)/2 = (9\cdot 2^n - 2)/2 = 2^{n+1}\cdot 2 + (2^{n-1}-1) = 2 m_{n-1} + r_{n-1}$, giving $C(a_0) \in L_{n-1}(3k+2)$. When $n$ is odd, $(3r_n+1)/2 = (3\cdot 2^n - 2)/2 = 3\cdot 2^{n-1} - 1 = r_{n-1}$, giving $C(a_0) \in L_{n-1}(3k)$. For the dual node $a_1 = 2a_0+1$, one checks similarly that $C(a_1) = 2C(a_0)+1$ is the dual node of $L_{n-1}(k')$. Iterating $n-1$ times gives the closed form for $\rho_n$.
+\end{proof}
+
+\subsection{Local Basins, Forward Map $\Phi$, and Backward Generations}
+
+\begin{definition}[Basins, Forward Map, and Generations]
+For each $k \in \Z_{\ge 0}$, the \emph{local basin} $B(k) \subset \odd$ is the union of $L_1(k)$ and all higher layers $L_n(j)$ ($n \ge 2$, $j \in \Z_{\ge 0}$) whose descent under Proposition~\ref{prop:layer-descent}(b) lands in $L_1(k)$ (i.e., $3^{n-1} j + \rho_n = k$). Independently, for any $k \in \Z_{\ge 0}$, let $y = 6k+1$ lie in its unique layer $L_n(k_0)$ ($n \ge 1$, $k_0 \in \Z_{\ge 0}$), and define the \emph{layer-induced Collatz map} $\Phi : \Z_{\ge 0} \to \Z_{\ge 0}$ by
+\[
+  \Phi(k) = 3^{n-1} k_0 + \rho_n,
+\]
+with associated step depth $n(k) = n \ge 1$. Define the backward generations $A_0 = \{0\}$ and $A_{i+1} = \{k > 0 : \Phi(k) \in A_i\}$ for $i \ge 0$.
+\end{definition}
+
+By Lemma~\ref{lem:coalescence}(b) and Proposition~\ref{prop:layer-descent}(b), every $x \in L_1(k)$ enters $L_1(\Phi(k))$ in $n(k)$ odd steps (with no intermediate visit to $L_1$, except that dual nodes $16k+3$ take one extra step to coalesce onto $f_4(6k+1)$). Note that $\Phi(0) = 0$ since $6(0)+1 = 1 \in L_1(0)$.
+
+\begin{proposition}[Equivalence to the Collatz Conjecture]
+\label{prop:cc-equiv}
+The generations $\{A_i\}_{i \ge 0}$ are pairwise disjoint unconditionally. Moreover, the Collatz conjecture holds if and only if $\bigcup_{i \ge 0} A_i = \Z_{\ge 0}$.
+\end{proposition}
+
+\begin{proof}
+Disjointness is immediate from the determinism of $\Phi$ and $\Phi(0) = 0$: if $k \in A_i \cap A_j$ with $i < j$, then $\Phi^i(k) = 0$ forces $\Phi^{j-1}(k) = 0$, contradicting $k \in A_j$ (which requires $\Phi^{j-1}(k) \in A_1$, hence $> 0$). If $k \in A_i$, then $8k+1$ reaches $L_1(0)$ and hence $1$ (since $C(1)=1$, $C(3)=5$, $C(5)=1$). Conversely, every odd integer $x$ descends into some $L_1(k)$, and if $x$ reaches $1 \in L_1(0)$, its sequence of $L_1$-returns terminates at $0$, placing $k \in \bigcup_{i \ge 0} A_i$.
+\end{proof}
+
+\subsection{Classification of Primitive Reverse Maps}
+
+Inverting $\Phi(k') = k$ yields a countable family of affine \emph{primitive reverse maps} $F(k) = (2^a k + h)/3^m$ with $m \ge 1$ and $a \ge m + 1$.
+
+\begin{proposition}[Primitive Reverse Maps]
+\label{prop:primitives}
+Every solution $k' \in \Phi^{-1}(k)$ arises from a unique primitive map in one of two families:
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item \emph{$L_1 \to L_1$ maps ($m = 1$, $j \ge 0$):}
+  \[
+    F_{1,j}(k) = \frac{2^{j+2} k + h_j}{3}, \qquad h_j = \begin{cases}
+      \frac{2\cdot 4^{j/2} - 2}{3} & \text{if $j$ is even},\\[4pt]
+      \frac{5\cdot 4^{(j-1)/2} - 2}{3} & \text{if $j$ is odd},
+    \end{cases}
+  \]
+  corresponding to $6k'+1 = f_4^{\lfloor j/2 \rfloor}(8k+1)$ ($j$ even) or $f_4^{\lfloor j/2 \rfloor}(16k+3)$ ($j$ odd). Here $h_j \ge 0$ for all $j \ge 0$, with $F_{1,0}(k) = 4k/3$.
+  \item \emph{$L_n$-mediated maps ($m = n \ge 2$, $d \in \{0,1\}$, $t \ge 0$):}
+  \[
+    F_{n,d,t}(k) = \frac{2^{n+1+d+2t} k + h_{n,d,t}}{3^n},
+  \]
+  where $a = n + 1 + d + 2t \ge n + 1$, corresponding to $6k'+1 = f_4^t(2^d(2^{n+2}k_0 + r_n) + d)$ with $k = 3^{n-1}k_0 + \rho_n$. Solving directly for $k'$ gives
+  \[
+    F_{n,d,t}(k) = \frac{2^{n+1+d+2t}\,(k - \rho_n) + 3^{n-1}\!\left(\dfrac{4^t(3\cdot 2^d r_n + 3d + 1) - 4}{6}\right)}{3^n}.
+  \]
+\end{enumerate}
+Moreover, $k' \in \Z$ if and only if $k$ lies in a single residue class modulo~$3^m$, and $k \in \Z$ if and only if $k'$ lies in a single residue class modulo~$2^a$.
+\end{proposition}
+
+\begin{remark}[Unified $(m, r)$ Indexing]
+\label{rem:mr-index}
+Every primitive reverse map is uniquely parameterized by a pair $(m, r) \in \Z_{\ge 1}^2$ with total $2$-exponent $a = m + r$: for $m = 1$, $r = j + 1 \ge 1$; for $m = n \ge 2$, $r = 1 + d + 2t \ge 1$ (uniquely encoding parity $d \in \{0,1\}$ and $t = \lfloor(r-1)/2\rfloor$). Thus the set of primitive maps bijects with $\Z_{\ge 1}^2$, where the map indexed by $(m, r)$ has the affine form $F(k) = (2^{m+r}k + h)/3^m$ (linear coefficient, or slope, $2^{m+r}/3^m$).
+\end{remark}
+
+\section{Algebraic Rigidity, Combinatorics, and $\Zthree$/$\Ztwo$ Duality}
+\label{sec:rigidity}
+
+Call a map $F(k) = (2^a k + h)/3^m$ \emph{achievable} if it is a finite composition $F = f_1 \circ \dots \circ f_\ell$ of primitive reverse maps. Composing $F_2(k) = (2^{a_2} k + h_2)/3^{m_2}$ with $F_1(k) = (2^{a_1} k + h_1)/3^{m_1}$ multiplies the denominators and numerators of the slopes:
+\[
+  (F_2 \circ F_1)(k) = \frac{2^{a_1+a_2} k + (2^{a_2} h_1 + 3^{m_1} h_2)}{3^{m_1+m_2}}.
+\]
+Each achievable $F$ has a unique domain residue $a_F \in [0, 3^m)$ (such that $F(k) \in \Z \iff k \equiv a_F \pmod{3^m}$) and a unique codomain residue $b_F \in [0, 2^a)$ (such that $F^{-1}(k') \in \Z \iff k' \equiv b_F \pmod{2^a}$), given by
+\[
+  a_F \equiv -2^{-a} h \pmod{3^m}, \qquad b_F \equiv 3^{-m} h \pmod{2^a}.
+\]
+We denote the equivalence class of $F$ by $[F] = (a_F \bmod 3^m,\, b_F \bmod 2^a)$.
+
+\subsection{The $-\frac{1}{3}$ Barrier and CRT Rigidity}
+
+\begin{theorem}[The $-\frac{1}{3}$ Barrier]
+\label{thm:barrier}
+Every achievable composition $F(k) = (2^a k + h)/3^m$ satisfies $F(-1/3) < -1/3$, equivalently
+\[
+  3h < 2^a - 3^m.
+\]
+Consequently:
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item Every shrinking composition ($2^a < 3^m$) has $h < 0$ and fixed point $k^* = h/(3^m - 2^a) < -1/3$.
+  \item Every non-trivial cycle of $\Phi$ is realized by an expanding composition ($2^a > 3^m$) with $h < 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The inequality $F(-1/3) < -1/3$ is preserved under composition because every $F$ is strictly increasing on $\R$: if $F_1(-1/3) < -1/3$ and $F_2(-1/3) < -1/3$, then $F_2(F_1(-1/3)) < F_2(-1/3) < -1/3$. Thus it suffices to verify $3h < 2^a - 3^m$ on primitives. For $F_{1,j}$, one checks $3h_j + 2 \in \{2, 5\} \cdot 4^{\lfloor j/2 \rfloor}$ while $2^{j+2} \in \{4, 8\} \cdot 4^{\lfloor j/2 \rfloor}$, so $3h_j < 2^{j+2} - 3$. For $F_{n,d,t}$ ($n \ge 2$), the closed form gives $3h_{n,d,t} \le 2^a - 3^n - 2$ directly. Parts (a) and (b) follow immediately: if $F(k) = k$ with $k > 0$, then $(3^m - 2^a)k = h$; if $2^a < 3^m$ then $h < 0$ contradicts $k > 0$, so $2^a > 3^m$ and $h = -(2^a - 3^m)k < 0$.
+\end{proof}
+
+\begin{theorem}[Bounded Constant Term and Equivalence-Class Rigidity]
+\label{thm:rigidity}
+Every achievable composition $F(k) = (2^a k + h)/3^m$ satisfies
+\[
+  |h| < \frac{5}{72}\, 2^a 3^m.
+\]
+Consequently:
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item \emph{Rigidity:} If two achievable compositions $G, H$ satisfy $[G] = [H]$ (same moduli $3^m, 2^a$ and same residues $a_G = a_H$, $b_G = b_H$), then $G = H$.
+  \item \emph{Dual-Endpoint Theorem:} If $F(k') = k$ with $k, k' \in \Z_{\ge 0}$ and $72 k < 67\cdot 2^a$, then $b_F = k$ and $a_F = k'$ exactly (in particular, $F(0) = b_F$ for every $0$-rooted composition).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Define the normalized constant $\delta(F) = |h| / (2^a 3^m)$. Under composition,
+\[
+  \delta(F_2 \circ F_1) \le \frac{\delta(F_1)}{3^{m_2}} + \frac{\delta(F_2)}{2^{a_1}}.
+\]
+Direct inspection of the primitive families shows $\delta(f) < \frac{5}{72}$ for every primitive $f$, while every achievable map satisfies $a \ge 2$ and $m \ge 1$. Inductively, if $\delta(F_1), \delta(F_2) < \frac{5}{72}$, then
+\[
+  \delta(F_2 \circ F_1) < \frac{5}{72}\left(\frac{1}{3} + \frac{1}{4}\right) = \frac{7}{12}\cdot\frac{5}{72} < \frac{5}{72}.
+\]
+Since $\frac{5}{72} < \frac{1}{2}$, the interval $(-\frac{5}{72} 2^a 3^m, \frac{5}{72} 2^a 3^m)$ has length strictly less than $2^a 3^m$, so $h$ is uniquely recovered from $h \bmod 3^m$ and $h \bmod 2^a$ by the Chinese Remainder Theorem, proving (a). Part (b) follows because $F(k') = k$ with $k < \frac{67}{72} 2^a$ forces $0 \le k < 2^a$ and $0 \le k' = (3^m k - h)/2^a < 3^m$.
+\end{proof}
+
+\subsection{Run-Length Bijection and Exact Enumeration}
+
+Let $\Sigma^*(A, M)$ be the set of all finite words $w = \bigl((m_1, r_1), \dots, (m_\ell, r_\ell)\bigr)$ of primitive maps (in the indexing of Remark~\ref{rem:mr-index}) with $\sum m_i = M$ and $\sum (m_i + r_i) = A$.
+
+\begin{theorem}[Run-Length Bijection]
+\label{thm:bijection}
+For all integers $1 \le M < A$, the map sending a word $w = \bigl((m_1, r_1), \dots, (m_\ell, r_\ell)\bigr) \in \Sigma^*(A, M)$ to the binary string
+\[
+  \operatorname{enc}(w) = 1^{m_1} 0^{r_1} 1^{m_2} 0^{r_2} \cdots 1^{m_\ell} 0^{r_\ell} \in \{0,1\}^A
+\]
+with its fixed boundary bits (leading $1$, trailing $0$) stripped is a bijection onto the set of strings in $\{0,1\}^{A-2}$ of Hamming weight $M - 1$. In particular,
+\[
+  \bigl|\Sigma^*(A, M)\bigr| = \binom{A-2}{M-1},
+\]
+and $\Sigma^*(A, M)$ enjoys the exact palindrome symmetry $|\Sigma^*(A, M)| = |\Sigma^*(A, A-M)|$.
+\end{theorem}
+
+\begin{proof}
+Every word in $\Sigma^*(A, M)$ has $m_i \ge 1$ and $r_i \ge 1$, so $\operatorname{enc}(w)$ is a binary string of length $A$ starting with $1$, ending with $0$, and containing exactly $M$ ones and $A - M$ zeros. Conversely, any such string decomposes uniquely into alternating maximal runs of ones ($m_i \ge 1$) and zeros ($r_i \ge 1$). Stripping the forced leading $1$ and trailing $0$ leaves an arbitrary string in $\{0,1\}^{A-2}$ with $M - 1$ ones.
+\end{proof}
+
+\subsection{$\Zthree$/$\Ztwo$ Measure Duality}
+
+A composition $F \in \Sigma^*(A, M)$ is \emph{shrinking} if $2^A < 3^M$ (so $F(k) < k$ for all $k \ge 0$ by Theorem~\ref{thm:barrier}(a)) and \emph{expanding} if $2^A > 3^M$. Each $F \in \Sigma^*(A, M)$ defines a $3$-adic cylinder $U_3(F) = a_F + 3^M \Zthree$ of Haar measure $3^{-M}$ and a $2$-adic cylinder $U_2(F) = b_F + 2^A \Ztwo$ of Haar measure $2^{-A}$.
+
+\begin{theorem}[$\Zthree$ Fat Cantor Plateau vs.\ $\Ztwo$ Terras Decay]
+\label{thm:duality}
+\leavevmode
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item \emph{$3$-adic density:} For every $k \ge 0$ and $r \in \Z/3^k\Z$, there exists a shrinking composition $F$ with $m \ge k$ and $a_F \equiv r \pmod{3^k}$. Hence the union $\mathcal{S}_3 = \bigcup_{2^A < 3^M} U_3(F)$ is open and dense in $\Zthree$.
+  \item \emph{$3$-adic measure plateau:} For every $N \ge 1$, the $3$-adic Haar measure of $\mathcal{S}_3$ truncated at $M \le N$ is strictly less than $0.94$. Thus $\Zthree \setminus \mathcal{S}_3$ is a nowhere-dense fat Cantor set of Haar measure $> 0.06$.
+  \item \emph{$2$-adic Terras decay:} For every $A \ge 2$, the $2$-adic Haar measure of the shrinking slice at level $A$ satisfies
+  \[
+    \mu_{\Ztwo}\!\left(\bigcup_{M : 2^A < 3^M} \bigcup_{F \in \Sigma^*(A, M)} U_2(F)\right) \le A\left(\frac{49}{50}\right)^A.
+  \]
+  Moreover, every expanding composition $F$ satisfies $F^{-1}(k) < k$ for all $k \in U_2(F)$ with $k > \frac{5}{72}\frac{2^A 3^M}{2^A - 3^M}$, recovering Terras's almost-all drop theorem for $\Phi$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+For (a), consume the $k$ ternary digits of $r$ one at a time using $L_1$ maps $F_{1,j}$ with $j \in \{0,1,4\}$ (whose domain residues cover $\{0,1,2\} \bmod 3$), yielding a composition of $2$-exponent $a_0$; then compose with the shrinking primitive $F_{2(a_0+1),0,0}$ to force $2^A < 3^M$.
+
+For (b), by Theorem~\ref{thm:bijection} the number of shrinking words of fixed $M$ is $\sum_{A=M+1}^{\lfloor M \log_2 3 \rfloor} \binom{A-2}{M-1} = \binom{\lfloor M \log_2 3 \rfloor - 1}{M}$ by the hockey-stick identity. Applying the Chernoff-type binomial bound $\binom{n}{k} \le p^{-k}(1-p)^{-(n-k)}$ with $p = 5/8$ and the integer inequality $2^{11} < 3^7$ gives an explicit geometric decay $\le (0.99)^M$ for the tail $M \ge 15$, while direct enumeration of exact cylinder unions for $M \le 14$ (including primitive sealing at $M = 9$) caps the total measure strictly below $0.94$.
+
+For (c), the number of shrinking words at fixed $A$ is $\sum_{M > A/\log_2 3} \binom{A-2}{M-1}$. Using the same binomial bound with $p = 5/8$ and $3^{13} < 5^9$ bounds each term by $(49/50)^A 2^A$, yielding the exponential decay in $\Ztwo$. The drop threshold for expanding $F$ follows directly from $|h| < \frac{5}{72} 2^A 3^M$ (Theorem~\ref{thm:rigidity}).
+\end{proof}
+
+\section{Generalized $h$-Cycle Bounds}
+\label{sec:hcycles}
+
+Let $k_0 \to k_1 \to \dots \to k_{d-1} \to k_0$ ($d \ge 1$, $k_i > 0$) be a non-trivial cycle of $\Phi$, with step depths $n_i = n(k_i) \ge 1$ and corresponding primitive reverse maps $f_i(k_{i+1}) = k_i$ of exponents $(a_i, n_i)$. Let
+\[
+  M = \sum_{i=0}^{d-1} n_i, \qquad A = \sum_{i=0}^{d-1} a_i, \qquad
+  h = \bigl|\{i : n_i \ge 2\}\bigr|, \qquad r = d - h = \bigl|\{i : n_i = 1\}\bigr|,
+\]
+and let $N = \sum_{i : n_i \ge 2} n_i = M - r$ be the total depth of the higher-layer steps.
+
+\begin{remark}[Relation to Simons--de Weger $m$-Cycles]
+In the compressed Collatz map $T$, every step $k_i \to k_{i+1}$ produces one local maximum (either immediately via $6k_i+1 \equiv 1 \pmod 4$, or after $n_i - 1$ upward steps for $L_{n_i}$). Hence the Simons--de Weger peak count satisfies
+\[
+  m_{\mathrm{SdW}} = d = h + r \ge h.
+\]
+Ruling out cycles with bounded $h$ and arbitrary $r \ge 0$ therefore strictly generalizes Simons--de Weger $m$-cycle bounds to infinite families of cycles with arbitrarily large $m_{\mathrm{SdW}}$.
+\end{remark}
+
+\subsection{Why $L_1$ Steps Drop Out: Product and $x_{\min}$ Bounds}
+
+\begin{lemma}[Per-Step Drop Bounds]
+\label{lem:per-step}
+Let $k' \in \Z_{\ge 1}$ with $k = \Phi(k')$ and step exponents $(a, n)$ (so $3^n k' = 2^a k + h$).
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item If $n = 1$ (an $L_1$ step), then $h \ge 0$, so $2^a k \le 3 k'$, and moreover $4k \le 3k'$.
+  \item If $n \ge 2$ (an $L_n$ step), then $k \ge \rho_n \ge \frac{2^{n-1}-1}{3}$, $2^{n-1} k < 3^{n-1} k'$, and
+  \[
+    \left(1 - \frac{1}{2^{n-1}}\right) 2^a k < 3^n k',
+  \]
+  independent of $d \in \{0,1\}$ and $t \ge 0$.
+  \item If every odd integer along the $n$-step odd Collatz transition from $L_1(k')$ to $L_1(k)$ is at least $x_{\min} \ge 1$, then for $n \ge 2$,
+  \[
+    2^a x_{\min} k < 3^n (x_{\min} + 2) k'.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part (a) follows immediately from Proposition~\ref{prop:primitives}(a), since $h_j \ge 0$ and $a = j+2 \ge 2$. For (b), $3^n k' - 2^a k = h_{n,d,t} < 0$, and comparing $|h_{n,d,t}|$ against $2^a \rho_n$ (using $k \ge \rho_n$) shows $|h_{n,d,t}| < 2^{a-(n-1)} k$, yielding $(1 - 2^{-(n-1)}) 2^a k < 3^n k'$; the growth bound $2^{n-1} k < 3^{n-1} k'$ follows from $a \ge n+1$. For (c), splitting $t = 0$ (using $x_0 \ge 2^n - 1$) and $t \ge 1$ (using $4^t x_{\min} \le 9k' + 2$) bounds $|h_{n,d,t}| < 2\cdot 3^n k' / x_{\min}$, which rearranges to $2^a x_{\min} k < 3^n (x_{\min} + 2) k'$.
+\end{proof}
+
+Multiplying Lemma~\ref{lem:per-step} around the cycle cancels $\prod k_i$, and every $L_1$ factor $2^{a_i} k_{i+1} \le 3 k_i$ drops out completely:
+
+\begin{theorem}[Cycle Product, $x_{\min}$, and $L_1$-Contraction Bounds]
+\label{thm:cycle-product}
+Every non-trivial cycle of $\Phi$ satisfies $h \ge 1$, $2h \le N \le M$, $3^M < 2^A$, and:
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item \emph{Unconditional product bound:}
+  \[
+    1 < \frac{2^A}{3^M} < \prod_{i : n_i \ge 2} \frac{2^{n_i - 1}}{2^{n_i - 1} - 1}.
+  \]
+  \item \emph{$x_{\min}$-tightened bound:} If all odd integers in the cycle are $\ge x_{\min} \ge 1$, then
+  \[
+    2^A x_{\min}^h < 3^M (x_{\min} + 2)^h.
+  \]
+  \item \emph{$L_1$-contraction bound:}
+  \[
+    2^{2M - N - h} < 3^{M - h}, \qquad\text{i.e.,}\qquad r < \frac{\log(3/2)}{\log(4/3)}(N - h) \approx 1.40942\,(N - h).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+If $h = 0$, multiplying $4k_{i+1} \le 3k_i$ around the cycle gives $4^d \le 3^d$, impossible; hence $h \ge 1$. Multiplying Lemma~\ref{lem:per-step}(a)--(b) around the cycle yields (a), and multiplying (a) and (c) yields (b). For (c), multiply $4k_{i+1} \le 3k_i$ over the $r$ $L_1$-steps and $2^{n_i-1} k_{i+1} < 3^{n_i-1} k_i$ over the $h$ higher-layer steps:
+\[
+  2^{2r + N - h} \prod k_{i+1} < 3^{r + N - h} \prod k_i.
+\]
+Since $r + N = M$, the exponents simplify to $2^{2M - N - h} < 3^{M - h}$.
+\end{proof}
+
+\subsection{Valley-Coupled Drop Bound and Universal $h$-Step Exponential Bound}
+
+For $h = 1$ ($N = n_0$), Theorem~\ref{thm:cycle-product}(a) and (c) already force an exponential upper bound on $2^A/3^M - 1$ in terms of $M$: $n_0 > (2 - \log_2 3)(M-1) + 1 \approx 0.41504\,M$, while $0 < 2^A - 3^M < 2^{A - n_0 + 1}$.
+
+For $h \ge 2$, Theorem~\ref{thm:cycle-product}(a) alone is insufficient because one higher-layer depth $n_j$ could be small (say $n_j = 2$) even when $N = \sum n_i$ is huge. The key new ingredient is that a large depth $n_j$ elsewhere in the cycle forces $k$ to be exponentially large at that visit ($3k \ge 2^{n_j-1}-1$), and backward propagation along the cycle prevents $k$ from shrinking too fast before reaching the small-$n_i$ step—with all intervening $L_1$ steps contributing zero loss:
+
+\begin{lemma}[Backward $k$-Propagation and Valley-Coupled Drop Bound]
+\label{lem:valley-coupled}
+\leavevmode
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item Along any $\ell$ steps of $\Phi$ from $u$ to $v = \Phi^\ell(u)$ with higher-layer depth sum $N_\ell$ and count $h_\ell$, setting $P = N_\ell - h_\ell$, we have
+  \[
+    2^P v \le 3^P u.
+  \]
+  \item Suppose $k_0 \to k_0'$ is an $L_{n_0}$ step ($n_0 \ge 2$) followed by a segment of total higher-layer excess $P$ ending at an $L_{n_j}$ arrival $v$ (so $3v \ge 2^{n_j-1}-1$). Set $Q = n_0 + P$ and $T = Q + n_j$. Whenever $2^T > 2^{Q+1} + 3^Q$, we have
+  \[
+    \bigl(2^T - 2^{Q+1} - 3^Q\bigr) 2^{a_0} k_0' < \bigl(2^T - 2^{Q+1}\bigr) 3^{n_0} k_0.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part (a) follows by induction on $\ell$: each $L_1$ step satisfies $k_{i+1} \le k_i$ (contributing $0$ to $P$), while each $L_n$ step ($n \ge 2$) satisfies $2^{n-1} k_{i+1} < 3^{n-1} k_i$ (contributing $n-1$ to $P$). For (b), combining (a) with $3v \ge 2^{n_j-1}-1$ gives $3^{P+1} k_0' \ge 2^P(2^{n_j-1}-1)$, which provides a sharper lower bound on $k_0'$ than $\rho_{n_0}$ whenever $n_j$ is large relative to $Q$; substituting this lower bound into $|h_{n_0,d,t}| < 2^{a_0} \cdot \frac{3^{n_0}}{2^{n_0}}$ yields the stated inequality.
+\end{proof}
+
+Applying Lemma~\ref{lem:valley-coupled}(b) cyclically around the $h$ higher-layer visits and balancing the worst-case partition $n_1 + \dots + n_h = N$ using the rational approximation $3^{17} < 2^{27}$ yields a uniform exponential bound for every fixed $h \ge 1$:
+
+\begin{theorem}[Universal $h$-Step Exponential Cycle Bound]
+\label{thm:general-h}
+For every non-trivial cycle of $\Phi$ with $h \ge 1$, $M$, $N$, and every integer $x \ge 2$ satisfying
+\[
+  (27^h - 17^h)\,x \le 10\cdot 17^{h-1}\,N,
+\]
+we have
+\[
+  2^A (2^{x-1} - 1)^h < 3^M (2^{x-1})^h.
+\]
+\end{theorem}
+
+\begin{proof}[Proof idea]
+For each higher-layer visit $i \in \{0,\dots,h-1\}$ with depth $n_i$, we either have $n_i \ge x$ (in which case Lemma~\ref{lem:per-step}(b) already contributes the factor $2^{x-1}/(2^{x-1}-1)$), or $n_i < x$, in which case we couple $i$ forward to the next visit $j$ that achieves a large depth. A cyclic pigeonhole argument on the linear system with ratio $\beta = 27/17 > \log_2 3$ shows that if no visit achieves $n_i \ge x$ with small intervening excess $P$, then summing the $h$ cyclic constraints forces $(27^h - 17^h)x > 10\cdot 17^{h-1} N$, a contradiction. Thus every higher-layer step is bounded by $2^{x-1}/(2^{x-1}-1)$, and multiplying over all $h$ visits yields the result.
+\end{proof}
+
+\subsection{Explicit Cycle Eliminations}
+
+Rhin~\cite{Rhin1987} proved (via Pad{\'e} approximants to linear forms in $\ln 2$ and $\ln 3$; see also Simons--de Weger~\cite[Lemma~12]{SimonsDeWeger2005}) the effective bound
+\begin{equation}
+\label{eq:rhin}
+  |A \ln 2 - M \ln 3| > A^{-13.3}
+\end{equation}
+for all integers $A \ge 2$ and $M \ge 1$ (in~\cite{SimonsDeWeger2005}, written as $|A\ln 2 - M\ln 3| > e^{-13.3(0.46057 + \ln M)}$ for $M \ge 1$, which implies~\eqref{eq:rhin} whenever $A \ge \lceil M\log_2 3\rceil \ge 2$). Combined with $L_1$-contraction ($N > (2 - \log_2 3)(M-h) + h \approx 0.41504\,M$) and $x = \lfloor \frac{10\cdot 17^{h-1}}{27^h - 17^h} N \rfloor$, Theorem~\ref{thm:general-h} yields an exponentially decaying upper bound
+\[
+  A \ln 2 - M \ln 3 < h \ln\!\left(\frac{2^{x-1}}{2^{x-1}-1}\right) \approx h \cdot 2^{-c_h M},
+  \qquad c_h = \frac{10\cdot 17^{h-1}}{27^h - 17^h}(2 - \log_2 3) > 0.
+\]
+For every fixed $h \ge 1$, this exponential upper bound must eventually fall below the polynomial lower bound $A^{-13.3} \approx (M\log_2 3)^{-13.3}$; defining $M_{\max}(h)$ to be the largest integer $M$ at which~\eqref{eq:rhin} does not yet contradict Theorem~\ref{thm:general-h} gives an explicit finite upper bound $M \le M_{\max}(h)$ with no external $x_{\min}$ assumption (for example, $M_{\max}(1) = 283$, $M_{\max}(2) = 859$ via the sharper $h = 2$ valley-coupled balance, $M_{\max}(3) = 1928$, and $M_{\max}(75) < q_{37} \approx 4.64 \times 10^{18}$).
+
+\begin{corollary}[No $h \in \{1, 2, 3\}$ Cycles, Unconditional Modulo Rhin]
+\label{cor:h123}
+Assuming~\eqref{eq:rhin}, $\Phi$ has no non-trivial cycles with $h \in \{1, 2, 3\}$ (for any number $r \ge 0$ of $L_1$ steps):
+\begin{itemize}[leftmargin=2em]
+  \item \emph{$h = 1$:} \eqref{eq:rhin} forces $M \le 283$; finite verification of $2 \le M \le 283$ leaves only $M \in \{2, 3, 5\}$, each ruled out directly by small-cycle arithmetic.
+  \item \emph{$h = 2$:} Balancing Lemma~\ref{lem:valley-coupled}(b) against Theorem~\ref{thm:cycle-product}(a) at $n_1 \approx N / \log_2 6$ forces $M \le 859$; all $4 \le M \le 859$ are ruled out by combining Theorem~\ref{thm:cycle-product}(b) with the verified lower bound $x_{\min} \ge 159$ (every odd $x \le 158$ reaches $1$ in $\le 44$ steps) and a zero-loop split check.
+  \item \emph{$h = 3$:} Theorem~\ref{thm:general-h} and~\eqref{eq:rhin} force $M \le 1928$; all $6 \le M \le 1928$ are ruled out by $x_{\min} \ge 640$ (every odd $x \le 639$ reaches $1$ in $\le 52$ steps) together with Theorem~\ref{thm:general-h}.
+\end{itemize}
+\end{corollary}
+
+\begin{corollary}[No $h \le 75$ Cycles Under Barina + Rhin]
+\label{cor:h75}
+Assuming~\eqref{eq:rhin} and Barina's computational verification $x_{\min} \ge 2^{71}$~\cite{Barina2025}, $\Phi$ has no non-trivial cycles with $h \le 75$.
+\end{corollary}
+
+\begin{proof}
+For $1 \le h \le 75$, Theorem~\ref{thm:cycle-product}(b) with $x_{\min} = 2^{71}$ gives $A \ln 2 - M \ln 3 < h \ln(1 + 2/2^{71})$. Checking the best positive rational approximations to $\log_2 3$ shows that $M$ must be at least the $37$-th convergent denominator $q_{37} = 4{,}640{,}282{,}259{,}296{,}926{,}456$. On the other hand, Theorem~\ref{thm:general-h} together with~\eqref{eq:rhin} forces $M < q_{37}$ for every $1 \le h \le 75$, leaving zero overlap between $[M_{\min}, \infty)$ and $[2h, M_{\max}]$.
+\end{proof}
+
+\begin{remark}[Comparison with Hercher (2023)]
+Hercher~\cite{Hercher2023} eliminated all Simons--de Weger $m$-cycles with $m_{\mathrm{SdW}} \le 91$, which is stronger than Corollary~\ref{cor:h75} when $r = 0$ (no $L_1$ steps). However, Hercher's bound does not cover cycles with $h \le 75$ and $m_{\mathrm{SdW}} = h + r \ge 92$ (for instance, $h = 5$ and $r = 200$), all of which are ruled out by Corollary~\ref{cor:h75}.
+\end{remark}
+
+\section{Unconditional $\Omega(N^{2/3})$ Power-Law Density}
+\label{sec:density}
+
+Let $\pi(N) = \bigl|\{1 \le k \le N : k \in \bigcup_{i \ge 0} A_i\}\bigr|$ be the count of reachable indices up to $N$. Krasikov~\cite{Krasikov1989} and Krasikov--Lagarias~\cite{KrasikovLagarias2003} showed that assigning non-negative weights $w_r$ to residue classes $r \in \Z/3^d\Z$ and verifying a system of difference inequalities
+\[
+  \sum_{f : r \in \operatorname{dom}(f)} \Bigl(\min_{r' \in S(r, f)} w_{r'}\Bigr) \left(\frac{3^{m_f}}{2^{a_f}}\right)^\alpha \ge w_r \qquad (\forall\, r \in \Z/3^d\Z),
+\]
+where $S(r, f)$ is the output coset of $f$ modulo~$3^d$, proves $\pi(N) = \Omega(N^\alpha)$ (reaching $\alpha = 0.84$ for the standard Collatz map). Finding the largest feasible exponent $\alpha$ at a fixed modulus $3^d$ is a linear program (LP) in the weights $w_r$.
+
+In standard odd Collatz, $1/3$ of all residue classes modulo~$3^d$ (those divisible by $3$) have no reverse preimages, forcing $w_r = 0$ on those classes and degrading small-modulus bounds. In $\Phi$, every residue class modulo~$3^d$ is active, so $\Phi$ achieves a strictly larger feasible exponent $\alpha$ than standard odd Collatz at every fixed modulus $3^d$ (Table~\ref{tab:kl-lp}; when compared at equal numbers of active states, the two are comparable and share the same classical $\approx 0.84$ asymptotic ceiling).
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Modulus $3^d$ & $\Phi$ (exp.\ only) & Odd Collatz (exp.) & $\Phi$ (exp.\ + shrink) & Odd Collatz (exp.\ + shrink) \\
+\midrule
+$d = 1$ ($\Z/3\Z$)   & $0.3001$ & $0.0000$ & $0.3001$ & $0.0000$ \\
+$d = 2$ ($\Z/9\Z$)   & $0.5221$ & $0.3700$ & $0.5221$ & $0.4363$ \\
+$d = 3$ ($\Z/27\Z$)  & $0.5657$ & $0.4162$ & $0.6319$ & $0.6112$ \\
+$d = 4$ ($\Z/81\Z$)  & $0.5943$ & $0.4353$ & $0.7182$ & $0.6891$ \\
+$d = 5$ ($\Z/243\Z$) & $0.6162$ & ---      & $0.7656$ & $0.7336$ \\
+$d = 6$ ($\Z/729\Z$) & ---      & ---      & $0.7893$ & ---      \\
+\bottomrule
+\end{tabular}
+\caption{Maximum feasible Krasikov--Lagarias LP exponent $\alpha$ (for $\pi(N) = \Omega(N^\alpha)$) at modulus $3^d$, using reverse maps with $a_f \le 24$, comparing expanding-only maps against combined expanding and shrinking maps.}
+\label{tab:kl-lp}
+\end{table}
+
+\subsection{Pure-Integer Signed-Lag Telescoping}
+
+Rather than appealing to real analysis or Perron--Frobenius theory, we obtain an elementary, completely finitary proof of Theorem~\ref{thm:main-density} ($\alpha = 2/3$) on $\Z/81\Z$ using integer weights and a geometric grid $X_j = \lfloor G_0 (21/20)^j \rfloor$.
+
+\begin{proof}[Proof outline of Theorem~\ref{thm:main-density}]
+Select $46$ pairwise-disjoint primitive reverse maps $f \in \mathcal{F}$ from layers $L_1$--$L_4$ with $a_f \le 14$: $42$ expanding maps ($2^{a_f} > 3^{m_f}$) and $4$ shrinking maps ($F_{2,0,0}$, $F_{3,0,0}$, $F_{4,0,0}$, $F_{4,1,0}$). For each residue $r \in \Z/81\Z$, let $\pi_r(X)$ count reachable $k \le X$ with $k \equiv r \pmod{81}$. Since every $f \in \mathcal{F}$ maps reachable inputs to disjoint reachable outputs, summing over $f \in \mathcal{F}$ with integer mod-$27$ periodic weights $w_r \in [30, 71]$ yields a weighted count $W(X) = \sum_{r=0}^{80} w_r \pi_r(X)$ satisfying the signed-lag difference inequality
+\[
+  W(X_j) \ge \sum_{f \in \mathcal{F}_{\mathrm{exp}}} c_f W(X_{j - d_f}) + \sum_{f \in \mathcal{F}_{\mathrm{shr}}} c_f W(X_{j + s_f})
+\]
+with positive lags $1 \le d_f \le D = 64$ for expanding maps and negative lags $1 \le s_f \le S = 6$ for shrinking maps, where the finite certificate on $\Z/81\Z$ verifies $\sum c_f (21/20)^{-2 d_f / 3} + \sum c_f (21/20)^{2 s_f / 3} \ge 1$ for all $81$ residues.
+
+For any integer $J \ge D$, multiply by $(21/20)^{-2j/3}$ and sum over $j = D, \dots, J$ (starting at $D$ ensures every backward-shifted index $j - d_f \ge 0$). Expanding maps telescope backward onto the lower boundary $[0, D)$—contributing a positive base mass $C_{\mathrm{exp}} \cdot 21^{2(J-D)}$ verified by checking reachability of all $1 \le k \le G_0 = 1824$—together with an upper boundary term bounded by a constant multiple of $W(X_J) \cdot (21/20)^{-2J/3}$. Shrinking maps telescope forward, producing a positive upper-end term (dropped) and a finite lower-end penalty bounded by $C_{\mathrm{shr}} \cdot 21^{2(J-D)}$ using the trivial bound $\pi_r(X) \le X/81 + 1$. Direct integer evaluation of these two boundary constants confirms $C_{\mathrm{exp}} / C_{\mathrm{shr}} \approx 26.27 > 1$, so the net lower boundary is strictly positive and forces $W(X_J) \ge c \cdot (21/20)^{2J/3}$ for all $J \ge D$. Choosing $J$ with $X_J \le N < X_{J+1}$ gives $\pi(N) \ge \pi(X_J) = \Omega(X_J^{2/3}) = \Omega(N^{2/3})$.
+\end{proof}
+
+An analogous expanding-only system on $\Z/9\Z$ (26 $L_1$/$L_2$ maps, weights $(5,5,4)$) already gives $\pi(N) = \Omega(\sqrt{N})$, strictly exceeding Krasikov's $1989$ bound $N^{0.4286}$.
+
+\section{Barriers and Pure Lean~4 Formalization}
+\label{sec:formalization}
+
+\subsection{Why This Framework Does Not Solve the Collatz Conjecture}
+
+It is important to state clearly where the layer-induced reduction hits the same fundamental walls as the standard Collatz map:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+  \item \emph{Local $p$-adic sieving cannot prove connectivity.} By Theorem~\ref{thm:duality}(b), shrinking compositions leave a fat Cantor set of positive Haar measure in $\Zthree$.
+  \item \emph{Power-law LP ceiling.} Taking the worst-case minimum weight over cosets $S(r, f)$ discards equidistribution of preimages, capping the LP exponent near the classical Krasikov--Lagarias barrier $\approx 0.84 < 1$.
+  \item \emph{Conjugacy to Tao's $3$-adic mixing.} Proving logarithmic density $1$ for $\Phi$ requires $3$-adic Fourier decay of iterates of $\Phi$, which is conjugate to $3$-adic mixing of the Syracuse map~\cite{Tao2022}.
+  \item \emph{Bounded-$h$ cycle barrier.} Theorem~\ref{thm:general-h} relies on linear forms in two logarithms~\cite{Rhin1987} and eliminates cycles only for bounded $h$; a hypothetical cycle with $h$ growing linearly in $M$ remains out of reach.
+\end{enumerate}
+
+\subsection{Pure Lean~4 Formalization}
+
+All results in this paper are formalized in a self-contained Lean~4 project (\texttt{leanprover/lean4:v4.36.0}) with \textbf{zero external dependencies} (no \texttt{Mathlib}), compiling cleanly across 16 modules (36 Lake build jobs, 0 warnings, 0 \texttt{sorry}s). In the Lean codebase, \emph{local basins} and \emph{backward generations} retain their original working names (\texttt{Rooms.lean}, \texttt{InFloor}, \texttt{dfloor\_cycle}), and $\Phi$ is named \texttt{forwardK}.
+
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Paper Result & Lean Module & Key Declaration(s) \\
+\midrule
+Lemma~\ref{lem:coalescence} & \texttt{Basic.lean} & \texttt{collatzOdd\_f4}, \texttt{collatzOdd\_coalesce\_8k1} \\
+Prop.~\ref{prop:layer-descent} & \texttt{Layers.lean} & \texttt{layer\_step\_principal}, \texttt{layer\_step\_dual} \\
+ & \texttt{Rooms.lean} & \texttt{layerNode\_exists}, \texttt{layerNode\_unique}, \\
+ & & \texttt{layer\_descend\_to\_L1} \\
+Prop.~\ref{prop:cc-equiv} & \texttt{Rooms.lean} & \texttt{floor\_disjoint}, \texttt{collatz\_iff\_floors\_span} \\
+Prop.~\ref{prop:primitives} & \texttt{PrimitiveMaps.lean} & \texttt{L1\_reverse\_complete}, \texttt{Ln\_reverse\_complete} \\
+Theorem~\ref{thm:barrier} & \texttt{Barrier.lean} & \texttt{shrinking\_neg\_const}, \texttt{cycle\_must\_be\_expanding} \\
+ & \texttt{CycleBounds.lean} & \texttt{achievable\_satisfiesBarrier} \\
+Theorem~\ref{thm:rigidity} & \texttt{Rigidity.lean} & \texttt{rigidity\_conj21} \\
+ & \texttt{Combinatorics.lean} & \texttt{dual\_endpoint\_exact} \\
+Theorem~\ref{thm:bijection} & \texttt{Combinatorics.lean} & \texttt{encodeWord\_decodeBits}, \texttt{allWordsOf\_length} \\
+Theorem~\ref{thm:duality} & \texttt{Cycles.lean} & \texttt{shrinking\_compositions\_dense\_3adic} \\
+ & \texttt{SievePlateau.lean} & \texttt{conj31\_shrinking\_union\_bound}, \\
+ & & \texttt{terras\_2adic\_slice\_bound} \\
+Theorem~\ref{thm:cycle-product} & \texttt{CycleBounds.lean} & \texttt{dfloor\_cycle\_product\_bound}, \\
+ & & \texttt{dfloor\_cycle\_xmin\_bound}, \\
+ & & \texttt{dfloor\_cycle\_L1\_contraction} \\
+Cor.~\ref{cor:h123} ($h=1,2$) & \texttt{CycleBounds.lean} & \texttt{no\_h1\_cycle\_of\_baker\_bound} \\
+ & \texttt{H2Cycles.lean} & \texttt{no\_h2\_cycle\_of\_baker\_bound} \\
+Thm.~\ref{thm:general-h}, Cor.~\ref{cor:h123}--\ref{cor:h75} & \texttt{GeneralHCycles.lean} & \texttt{dfloor\_cycle\_general\_h\_bound}, \\
+ & & \texttt{no\_h3\_cycle\_of\_baker\_bound}, \\
+ & & \texttt{no\_cycle\_h\_le\_75\_of\_barina\_rhin} \\
+Theorem~\ref{thm:main-density} ($\Omega(\sqrt{N})$) & \texttt{PowerLawDensity.lean} & \texttt{power\_law\_density\_half} \\
+Theorem~\ref{thm:main-density} ($\Omega(N^{2/3})$) & \texttt{PowerLawTwoThirds.lean} & \texttt{power\_law\_density\_two\_thirds} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For Corollaries~\ref{cor:h123} and~\ref{cor:h75}, the external analytic bounds from Rhin~\cite{Rhin1987} ($M \le 283, 859, 1928$ and $M < q_{37}$) and Barina~\cite{Barina2025} ($x_{\min} \ge 2^{71}$ + $q_{37}$) are passed as explicit hypotheses to the Lean theorems; an accompanying Python script (\texttt{scripts/verify\_rhin\_cutoffs.py}) independently verifies these exact numerical cutoffs at 100-digit decimal precision.
+
+\section*{Acknowledgments and AI Assistance Disclosure}
+
+The layer-induced Collatz framework, original conjecture ledger, and research direction are the author's. AI research and formalization assistants (primarily Google Antigravity / Gemini) were used extensively to explore proof strategies, construct and debug the Lean~4 formalization, write the numerical verification script, and assist in drafting and editing this manuscript. All main theorems (modulo the explicitly stated external analytic bounds of Rhin~\cite{Rhin1987} and Barina~\cite{Barina2025}) are independently machine-checked by the Lean~4 kernel with zero \texttt{sorry}s and zero external library dependencies. The author has reviewed the formal statements, verification script, and manuscript prose, and retains full responsibility for all claims and any remaining errors.
+
+\bibliographystyle{amsplain}
+\bibliography{references}
+
+\end{document}

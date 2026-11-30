@@ -1,0 +1,17 @@
+# Lean build artifacts
+lean/.lake/
+
+# LaTeX build artifacts (PDF is built and published via GitHub Actions releases)
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.log
+paper/*.out
+paper/*.pdf
+paper/*.toc
+
+# Python caches
+__pycache__/
+*.pyc
