@@ -361,7 +361,7 @@ Let $x_0 \to x_1 \to \dots \to x_{M-1} \to x_0$ be the odd Collatz cycle corresp
   \item \emph{Reading $h$ and $r$ from the parity string:} Each visit $x_i \in L_1$ corresponds bijectively to a step of $\Phi$: $r$ is the number of consecutive pairs $(x_i, x_{i+1}) \in L_1 \times L_1$, and $h$ is the number of maximal runs of $L_2+$ steps (equivalently, transitions $(x_i, x_{i+1}) \in L_1 \times L_2+$).
   \item \emph{Comparison with Simons--de Weger:} The Simons--de Weger peak count $m_{\mathrm{SdW}} = \bigl|\{i \in \Z/M\Z : z_i \ge 1\}\bigr|$ (the number of maximal $1$-runs in the circular parity string) always satisfies
   \[
-    h \le m_{\mathrm{SdW}}.
+    \max\!\left(h,\; \left\lceil\frac{h+r}{2}\right\rceil\right) \;\le\; m_{\mathrm{SdW}} \;\le\; 2h + r.
   \]
 \end{enumerate}
 \end{proposition}
@@ -377,12 +377,17 @@ Thus, when $z_i$ is even, $x_i \in L_1$ if and only if $z_{i+1} \ge 2$.
 
 For (b), for any $x_i \in L_1(k)$, $C(x_i)$ is either $6k+1$ or $f_4(6k+1)$, both lying in $L_{n(k)}$. If $n(k) = 1$, then $x_{i+1} \in L_1(\Phi(k))$; if $n(k) \ge 2$, then $x_{i+1}, \dots, x_{i+n(k)-1}$ descend through $L_{n(k)}, \dots, L_2$ (a maximal run of $n(k)-1$ steps in $L_2+$) before landing at $x_{i+n(k)} \in L_1(\Phi(k))$.
 
-For (c), let $E = \{i \in \Z/M\Z : x_i \in L_2+ \text{ and } x_{i+1} \in L_1\}$ be the set of endpoints of maximal $L_2+$-runs, so $|E| = h$. For each $i \in E$, $x_i \in L_2+$ gives $z_{i+1} \in \{0, 1\}$, while $x_{i+1} \in L_1$ forces either $z_{i+1} = 1$ (set $p(i) = i+1$) or $z_{i+1} = 0$ and $z_{i+2} \ge 2$ (set $p(i) = i+2$). In both cases $z_{p(i)} \ge 1$. Moreover, $p : E \to \{u \in \Z/M\Z : z_u \ge 1\}$ is injective: if $p(i) = p(j)$ for $i \ne j$, then (up to swapping $i$ and $j$) $i + 2 \equiv j + 1 \pmod M$, so $j \equiv i + 1 \pmod M$, contradicting $x_{i+1} \in L_1$ and $x_j \in L_2+$. Hence $h = |E| \le m_{\mathrm{SdW}}$.
+For (c), let $P = \{u \in \Z/M\Z : z_u \ge 1\}$ so $|P| = m_{\mathrm{SdW}}$, and let $S = \{i \in \Z/M\Z : x_i \in L_1\}$ so $|S| = h + r$ by (b).
+\begin{itemize}[leftmargin=2em]
+  \item \emph{Proof of $h \le m_{\mathrm{SdW}}$:} Let $E = \{i \in \Z/M\Z : x_i \in L_2+ \text{ and } x_{i+1} \in L_1\}$ be the set of endpoints of maximal $L_2+$-runs, so $|E| = h$. For each $i \in E$, $x_i \in L_2+$ gives $z_{i+1} \in \{0, 1\}$, while $x_{i+1} \in L_1$ forces either $z_{i+1} = 1$ (set $p(i) = i+1$) or $z_{i+1} = 0$ and $z_{i+2} \ge 2$ (set $p(i) = i+2$). In both cases $p(i) \in P$, and $p : E \to P$ is injective: if $p(i) = p(j)$ for $i \ne j$, then (up to swapping $i$ and $j$) $i + 2 \equiv j + 1 \pmod M$, so $j \equiv i + 1 \pmod M$, contradicting $x_{i+1} \in L_1$ and $x_j \in L_2+$. Hence $h = |E| \le m_{\mathrm{SdW}}$.
+  \item \emph{Proof of $\lceil(h+r)/2\rceil \le m_{\mathrm{SdW}}$:} Partition $S$ into $S_1 = \{i \in S : z_i \ge 1\}$ and $S_0 = \{i \in S : z_i = 0\}$. Clearly $S_1 \subseteq P$, so $|S_1| \le m_{\mathrm{SdW}}$. For every $i \in S_0$, since $z_i = 0$ is even and $x_i \in L_1$, part~(a) gives $z_{i+1} \ge 2$, hence $i+1 \in P$; by injectivity of $i \mapsto i+1$ on $\Z/M\Z$, $|S_0| \le m_{\mathrm{SdW}}$. Adding yields $2m_{\mathrm{SdW}} \ge |S_1| + |S_0| = h + r$.
+  \item \emph{Proof of $m_{\mathrm{SdW}} \le 2h + r$:} Partition $P$ into $P \cap S$ (size $\le h + r$) and $P \setminus S$. If $i \in P \setminus S$, then $x_i \in L_2+$ and $z_i \ge 1$, so $z_i$ is even by~(a) and hence $z_i \ge 2$. Applying~(a) at index $i-1$ (whether $z_{i-1}$ is odd or even, $z_i \ge 2$ forces $x_{i-1} \in L_1$) yields $(x_{i-1}, x_i) \in L_1 \times L_2+$. By~(b) there are exactly $h$ such transitions, so $|P \setminus S| \le h$ and $m_{\mathrm{SdW}} \le (h + r) + h = 2h + r$.\qedhere
+\end{itemize}
 \end{proof}
 
 \begin{remark}[Relation Between $m_{\mathrm{SdW}}$ and $h + r$]
 \label{rem:sdw-vs-hr}
-Although $h \le m_{\mathrm{SdW}}$ holds unconditionally, $m_{\mathrm{SdW}}$ need not equal $h + r$ in general: it can be strictly larger than $h + r$ when an $L_2+$ step starts on an $f_4$-chain ($t \ge 1$, adding a peak; e.g., the circular parity string \texttt{10100} has $z = (1, 2)$, labels $(L_1, L_2+)$, $h = 1$, $r = 0$, and $m_{\mathrm{SdW}} = 2$), and strictly smaller than $h + r$ when a dual $L_1$ node $16k+3$ ($z_i = 0$) merges onto the preceding $1$-run (e.g., \texttt{111000} has $z = (0, 0, 3)$, labels $(L_2+, L_1, L_1)$, $h = 1$, $r = 1$, and $m_{\mathrm{SdW}} = 1$). On the other hand, inserting principal $L_1$ steps ($z_i$ odd) increases $m_{\mathrm{SdW}}$ without changing $h$, so ruling out cycles with bounded $h$ strictly generalizes Simons--de Weger $m$-cycle bounds to infinite families of parity strings with arbitrarily large $m_{\mathrm{SdW}}$.
+Proposition~\ref{prop:parity-h-sdw}(c) shows that $m_{\mathrm{SdW}} = \Theta(h + r)$ unconditionally for every cycle—in particular, any cycle with large $r$ necessarily has large $m_{\mathrm{SdW}} \ge \lceil(h+r)/2\rceil$. (Moreover, in the natural $2$-adic density on $\odd$, both $L_1$ and $\{x \equiv 1 \pmod 4\}$ have density $\frac{1}{2}$, so $m_{\mathrm{SdW}}$ and $h+r$ agree in expectation on typical orbits.) Equality $m_{\mathrm{SdW}} = h + r$ can fail in either direction: \texttt{10100} has $z = (1, 2)$, labels $(L_1, L_2+)$, $h = 1$, $r = 0$, and $m_{\mathrm{SdW}} = 2 = 2h+r$, whereas \texttt{111000} has $z = (0, 0, 3)$, labels $(L_2+, L_1, L_1)$, $h = 1$, $r = 1$, and $m_{\mathrm{SdW}} = 1 = \max(h, \lceil(h+r)/2\rceil)$. Thus both endpoints of Proposition~\ref{prop:parity-h-sdw}(c) are attained, and ruling out cycles with bounded $h$ strictly generalizes Simons--de Weger $m$-cycle bounds to infinite families with arbitrarily large $m_{\mathrm{SdW}}$.
 \end{remark}
 
 \subsection{Why $L_1$ Steps Drop Out: Product and $x_{\min}$ Bounds}
