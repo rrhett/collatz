@@ -41,7 +41,7 @@ and a Pure Lean~4 Formalization}
 We study an induced first-return reduction $\Phi : \Z_{\ge 0} \to \Z_{\ge 0}$ of the odd Collatz (Syracuse) map obtained by partitioning the odd positive integers into layers $L_n(k)$ modulo $4x+1$ and dual-node coalescence. The Collatz conjecture is equivalent to the connectivity of the backward tree of $\Phi$ to $k = 0$. Within this framework we establish three families of results, all formally verified in zero-dependency Lean~4 (without \texttt{Mathlib}):
 \begin{enumerate}[label=(\roman*),leftmargin=2em]
   \item \emph{Algebraic rigidity and $\Zthree$/$\Ztwo$ duality.} Every achievable reverse composition $F(k) = (2^a k + h)/3^m$ satisfies the barrier $3h < 2^a - 3^m$ and the bound $|h| < \frac{5}{72}\,2^a 3^m$, making $F$ uniquely determined by its domain and codomain congruences via balanced CRT. Compositions of total $(2,3)$-exponents $(A, M)$ biject with binary words in $\{0,1\}^{A-2}$ of Hamming weight $M-1$. In $\Zthree$, shrinking compositions are dense yet cover strictly less than $94\%$ of Haar measure (a fat Cantor complement), while in $\Ztwo$ their measure decays exponentially, recovering Terras's almost-all drop theorem.
-  \item \emph{Generalized $h$-cycle bounds.} Shifting by $-1$ via $k = (x-1)/8$ flips the error sign on $L_1$ steps so that all $L_1$ steps drop out of the cycle product inequality. Parameterizing cycles by the number $h$ of higher-layer ($L_2+$) visits—so that the Simons--de Weger peak count satisfies $m_{\mathrm{SdW}} = h + r$ with $r$ arbitrary $L_1$ steps—we prove a valley-coupled drop bound and a universal $h$-step exponential bound. Combined with Rhin's effective linear-form bound, this rules out all $h \in \{1,2,3\}$ cycles unconditionally (with no external $x_{\min}$ assumption), strictly generalizing Steiner's $1$-cycle and Simons's $2$-cycle theorems to arbitrarily large $m_{\mathrm{SdW}}$. Combined with Barina's verification $x_{\min} \ge 2^{71}$, it eliminates all $h \le 75$ cycles.
+  \item \emph{Generalized $h$-cycle bounds.} Shifting by $-1$ via $k = (x-1)/8$ flips the error sign on $L_1$ steps so that all $L_1$ steps drop out of the cycle product inequality. Parameterizing cycles by the number $h$ of higher-layer ($L_2+$) visits—where the Simons--de Weger peak count always satisfies $m_{\mathrm{SdW}} \ge h$, while $r$ arbitrary $L_1$ steps are absorbed—we prove a valley-coupled drop bound and a universal $h$-step exponential bound. Combined with Rhin's effective linear-form bound, this rules out all $h \in \{1,2,3\}$ cycles unconditionally (with no external $x_{\min}$ assumption), strictly generalizing Steiner's $1$-cycle and Simons's $2$-cycle theorems to arbitrarily large $m_{\mathrm{SdW}}$. Combined with Barina's verification $x_{\min} \ge 2^{71}$, it eliminates all $h \le 75$ cycles.
   \item \emph{Unconditional $\Omega(N^{2/3})$ power-law density.} Merging principal and dual $(4x+1)$-orbits eliminates the dead $0 \bmod 3$ residue class of standard odd Collatz, enabling an elementary signed-lag Krasikov--Lagarias telescoping proof of $|\{1 \le k \le N : k \text{ reaches } 0\}| = \Omega(N^{2/3})$ on $\Z/81\Z$.
 \end{enumerate}
 We also document why this reduction does not bypass the classical barriers to the full Collatz conjecture.
@@ -88,7 +88,7 @@ yielding Terras's almost-all drop theorem for $\Phi$.
 
 \begin{theorem}[Generalized $h$-Cycle Bounds]
 \label{thm:main-hcycles}
-Let $k_0 \to k_1 \to \dots \to k_{d-1} \to k_0$ ($k_i > 0$) be a non-trivial cycle of $\Phi$ with total $(2,3)$-exponents $(A, M)$, $h \ge 1$ higher-layer ($L_2+$) steps of total depth $N$, and $r = d - h$ steps in $L_1$ (so $m_{\mathrm{SdW}} = h + r$). Then:
+Let $k_0 \to k_1 \to \dots \to k_{d-1} \to k_0$ ($k_i > 0$) be a non-trivial cycle of $\Phi$ with total $(2,3)$-exponents $(A, M)$, $h \ge 1$ higher-layer ($L_2+$) steps of total depth $N$, and $r = d - h$ steps in $L_1$ (with Simons--de Weger peak count $m_{\mathrm{SdW}} \ge h$). Then:
 \begin{enumerate}[label=(\alph*),leftmargin=2em]
   \item \emph{$L_1$-contraction and $x_{\min}$ bound:} $2^{2M-N-h} < 3^{M-h}$, and if every odd integer in the associated Collatz cycle is at least $x_{\min} \ge 1$, then
   \[
@@ -161,7 +161,7 @@ For $n \ge 1$ and $k \in \Z_{\ge 0}$, the \emph{layer} $L_n(k) \subset \odd$ is 
   \]
   In particular, $C^{n-1}(x) \in L_1(k^*)$ with no earlier visit to $L_1$, where $k^* = 3^{n-1} k + \rho_n$ for the arrival residue
   \[
-    \rho_n = \frac{2\cdot 3^{n-1} - 3 + (-1)^n}{4} \quad\text{($\rho_1=0$, $\rho_2=2$, $\rho_3=6$, $\rho_4=20$, $\dots$)}.
+    \rho_n = \frac{9^{\lfloor n/2 \rfloor} - 1}{4} \quad\text{($\rho_1=0$, $\rho_2=\rho_3=2$, $\rho_4=\rho_5=20$, $\dots$)}.
   \]
 \end{enumerate}
 \end{proposition}
@@ -308,6 +308,11 @@ and $\Sigma^*(A, M)$ enjoys the exact palindrome symmetry $|\Sigma^*(A, M)| = |\
 Every word in $\Sigma^*(A, M)$ has $m_i \ge 1$ and $r_i \ge 1$, so $\operatorname{enc}(w)$ is a binary string of length $A$ starting with $1$, ending with $0$, and containing exactly $M$ ones and $A - M$ zeros. Conversely, any such string decomposes uniquely into alternating maximal runs of ones ($m_i \ge 1$) and zeros ($r_i \ge 1$). Stripping the forced leading $1$ and trailing $0$ leaves an arbitrary string in $\{0,1\}^{A-2}$ with $M - 1$ ones.
 \end{proof}
 
+\begin{remark}[$\operatorname{enc}(w)$ vs.\ the Compressed Parity String]
+\label{rem:enc-vs-parity}
+In $\operatorname{enc}(w)$, maximal runs of a single $1$ ($m_i = 1$) correspond to $L_1$ steps and maximal runs of two or more $1$s ($m_i \ge 2$) correspond to higher-layer ($L_2+$) steps. Note, however, that $\operatorname{enc}(w)$ is a combinatorial encoding of the primitive parameters $(m_i, r_i)$ rather than the compressed Collatz parity string itself: both have the same total counts $(M, A)$ of $1$s and total bits, but dual nodes ($d_i = 1$) and $f_4$-chains ($t_i \ge 1$) redistribute the $0$s differently in the actual parity string. The exact local rule reading $L_1$ and $L_2+$ steps directly from a compressed parity string is established in Proposition~\ref{prop:parity-h-sdw}.
+\end{remark}
+
 \subsection{$\Zthree$/$\Ztwo$ Measure Duality}
 
 A composition $F \in \Sigma^*(A, M)$ is \emph{shrinking} if $2^A < 3^M$ (so $F(k) < k$ for all $k \ge 0$ by Theorem~\ref{thm:barrier}(a)) and \emph{expanding} if $2^A > 3^M$. Each $F \in \Sigma^*(A, M)$ defines a $3$-adic cylinder $U_3(F) = a_F + 3^M \Zthree$ of Haar measure $3^{-M}$ and a $2$-adic cylinder $U_2(F) = b_F + 2^A \Ztwo$ of Haar measure $2^{-A}$.
@@ -344,12 +349,40 @@ Let $k_0 \to k_1 \to \dots \to k_{d-1} \to k_0$ ($d \ge 1$, $k_i > 0$) be a non-
 \]
 and let $N = \sum_{i : n_i \ge 2} n_i = M - r$ be the total depth of the higher-layer steps.
 
-\begin{remark}[Relation to Simons--de Weger $m$-Cycles]
-In the compressed Collatz map $T$, every step $k_i \to k_{i+1}$ produces one local maximum (either immediately via $6k_i+1 \equiv 1 \pmod 4$, or after $n_i - 1$ upward steps for $L_{n_i}$). Hence the Simons--de Weger peak count satisfies
-\[
-  m_{\mathrm{SdW}} = d = h + r \ge h.
-\]
-Ruling out cycles with bounded $h$ and arbitrary $r \ge 0$ therefore strictly generalizes Simons--de Weger $m$-cycle bounds to infinite families of cycles with arbitrarily large $m_{\mathrm{SdW}}$.
+\begin{proposition}[Parity-String Characterization of $h$, $r$, and $m_{\mathrm{SdW}}$]
+\label{prop:parity-h-sdw}
+Let $x_0 \to x_1 \to \dots \to x_{M-1} \to x_0$ be the odd Collatz cycle corresponding to $k_0 \to \dots \to k_{d-1} \to k_0$, and write its compressed Collatz parity string (with $1$ for $x \mapsto (3x+1)/2$ and $0$ for $x \mapsto x/2$) as the cyclic sequence of zero-run lengths $z_i = \valtwo(3x_i + 1) - 1 \ge 0$ ($i \in \Z/M\Z$). Then:
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item \emph{Local $L_1$ criterion:} For every $i \in \Z/M\Z$,
+  \[
+    x_i \in L_1 \iff (z_i \text{ is odd}) \;\lor\; (z_i \text{ is even and } z_{i+1} \ge 2),
+  \]
+  and $x_i \in L_2+$ otherwise (i.e., $z_i$ is even and $z_{i+1} \in \{0, 1\}$).
+  \item \emph{Reading $h$ and $r$ from the parity string:} Each visit $x_i \in L_1$ corresponds bijectively to a step of $\Phi$: $r$ is the number of consecutive pairs $(x_i, x_{i+1}) \in L_1 \times L_1$, and $h$ is the number of maximal runs of $L_2+$ steps (equivalently, transitions $(x_i, x_{i+1}) \in L_1 \times L_2+$).
+  \item \emph{Comparison with Simons--de Weger:} The Simons--de Weger peak count $m_{\mathrm{SdW}} = \bigl|\{i \in \Z/M\Z : z_i \ge 1\}\bigr|$ (the number of maximal $1$-runs in the circular parity string) always satisfies
+  \[
+    h \le m_{\mathrm{SdW}}.
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (a), write $x_i = f_4^t(u)$ uniquely with $t \ge 0$ and $u \not\equiv 5 \pmod 8$ (Proposition~\ref{prop:layer-descent}(a)). Then $3x_i + 1 = 4^t(3u+1)$, so $z_i = 2t + \valtwo(3u+1) - 1$ has the same parity as $\valtwo(3u+1) - 1$, and $x_{i+1} = C(x_i) = C(u)$ by Lemma~\ref{lem:coalescence}(a). If $u \equiv 1 \pmod 8$, then $\valtwo(3u+1) = 2$ and $z_i$ is odd; conversely, if $z_i$ is odd then $\valtwo(3u+1) \ge 2$ is even, which together with $u \not\equiv 5 \pmod 8$ forces $u \equiv 1 \pmod 8$ (the principal $f_4$-chain of $L_1$). If $z_i$ is even, then $u \equiv 3 \pmod 4$, so $\valtwo(3u+1) = 1$ and $x_{i+1} = (3u+1)/2$. Checking $u \bmod 16$ directly:
+\begin{itemize}[leftmargin=2em]
+  \item $u \equiv 3 \pmod{16} \implies x_{i+1} \equiv 5 \pmod 8 \implies \valtwo(3x_{i+1}+1) \ge 3 \implies z_{i+1} \ge 2$ (dual $f_4$-chain of $L_1$);
+  \item $u \equiv 11 \pmod{16} \implies x_{i+1} \equiv 1 \pmod 8 \implies \valtwo(3x_{i+1}+1) = 2 \implies z_{i+1} = 1$;
+  \item $u \equiv 7, 15 \pmod{16} \implies x_{i+1} \equiv 3 \pmod 4 \implies \valtwo(3x_{i+1}+1) = 1 \implies z_{i+1} = 0$.
+\end{itemize}
+Thus, when $z_i$ is even, $x_i \in L_1$ if and only if $z_{i+1} \ge 2$.
+
+For (b), for any $x_i \in L_1(k)$, $C(x_i)$ is either $6k+1$ or $f_4(6k+1)$, both lying in $L_{n(k)}$. If $n(k) = 1$, then $x_{i+1} \in L_1(\Phi(k))$; if $n(k) \ge 2$, then $x_{i+1}, \dots, x_{i+n(k)-1}$ descend through $L_{n(k)}, \dots, L_2$ (a maximal run of $n(k)-1$ steps in $L_2+$) before landing at $x_{i+n(k)} \in L_1(\Phi(k))$.
+
+For (c), let $E = \{i \in \Z/M\Z : x_i \in L_2+ \text{ and } x_{i+1} \in L_1\}$ be the set of endpoints of maximal $L_2+$-runs, so $|E| = h$. For each $i \in E$, $x_i \in L_2+$ gives $z_{i+1} \in \{0, 1\}$, while $x_{i+1} \in L_1$ forces either $z_{i+1} = 1$ (set $p(i) = i+1$) or $z_{i+1} = 0$ and $z_{i+2} \ge 2$ (set $p(i) = i+2$). In both cases $z_{p(i)} \ge 1$. Moreover, $p : E \to \{u \in \Z/M\Z : z_u \ge 1\}$ is injective: if $p(i) = p(j)$ for $i \ne j$, then (up to swapping $i$ and $j$) $i + 2 \equiv j + 1 \pmod M$, so $j \equiv i + 1 \pmod M$, contradicting $x_{i+1} \in L_1$ and $x_j \in L_2+$. Hence $h = |E| \le m_{\mathrm{SdW}}$.
+\end{proof}
+
+\begin{remark}[Relation Between $m_{\mathrm{SdW}}$ and $h + r$]
+\label{rem:sdw-vs-hr}
+Although $h \le m_{\mathrm{SdW}}$ holds unconditionally, $m_{\mathrm{SdW}}$ need not equal $h + r$ in general: it can be strictly larger than $h + r$ when an $L_2+$ step starts on an $f_4$-chain ($t \ge 1$, adding a peak; e.g., the circular parity string \texttt{10100} has $z = (1, 2)$, labels $(L_1, L_2+)$, $h = 1$, $r = 0$, and $m_{\mathrm{SdW}} = 2$), and strictly smaller than $h + r$ when a dual $L_1$ node $16k+3$ ($z_i = 0$) merges onto the preceding $1$-run (e.g., \texttt{111000} has $z = (0, 0, 3)$, labels $(L_2+, L_1, L_1)$, $h = 1$, $r = 1$, and $m_{\mathrm{SdW}} = 1$). On the other hand, inserting principal $L_1$ steps ($z_i$ odd) increases $m_{\mathrm{SdW}}$ without changing $h$, so ruling out cycles with bounded $h$ strictly generalizes Simons--de Weger $m$-cycle bounds to infinite families of parity strings with arbitrarily large $m_{\mathrm{SdW}}$.
 \end{remark}
 
 \subsection{Why $L_1$ Steps Drop Out: Product and $x_{\min}$ Bounds}
@@ -481,7 +514,7 @@ For $1 \le h \le 75$, Theorem~\ref{thm:cycle-product}(b) with $x_{\min} = 2^{71}
 \end{proof}
 
 \begin{remark}[Comparison with Hercher (2023)]
-Hercher~\cite{Hercher2023} eliminated all Simons--de Weger $m$-cycles with $m_{\mathrm{SdW}} \le 91$, which is stronger than Corollary~\ref{cor:h75} when $r = 0$ (no $L_1$ steps). However, Hercher's bound does not cover cycles with $h \le 75$ and $m_{\mathrm{SdW}} = h + r \ge 92$ (for instance, $h = 5$ and $r = 200$), all of which are ruled out by Corollary~\ref{cor:h75}.
+Hercher~\cite{Hercher2023} eliminated all Simons--de Weger $m$-cycles with $m_{\mathrm{SdW}} \le 91$, which is stronger than Corollary~\ref{cor:h75} whenever $m_{\mathrm{SdW}} \le 91$. However, since $m_{\mathrm{SdW}}$ can be arbitrarily larger than $h$ (Proposition~\ref{prop:parity-h-sdw} and Remark~\ref{rem:sdw-vs-hr}), Hercher's bound does not cover cycles with $h \le 75$ and $m_{\mathrm{SdW}} \ge 92$, all of which are ruled out by Corollary~\ref{cor:h75}.
 \end{remark}
 
 \section{Unconditional $\Omega(N^{2/3})$ Power-Law Density}
@@ -545,7 +578,7 @@ It is important to state clearly where the layer-induced reduction hits the same
 
 \subsection{Pure Lean~4 Formalization}
 
-All results in this paper are formalized in a self-contained Lean~4 project (\texttt{leanprover/lean4:v4.36.0}) with \textbf{zero external dependencies} (no \texttt{Mathlib}), compiling cleanly across 16 modules (36 Lake build jobs, 0 warnings, 0 \texttt{sorry}s). In the Lean codebase, \emph{local basins} and \emph{backward generations} retain their original working names (\texttt{Rooms.lean}, \texttt{InFloor}, \texttt{dfloor\_cycle}), and $\Phi$ is named \texttt{forwardK}.
+All main results (Theorems~\ref{thm:main-rigidity}--\ref{thm:main-density} and their supporting lemmas, as indexed below) are formalized in a self-contained Lean~4 project (\texttt{leanprover/lean4:v4.36.0}) with \textbf{zero external dependencies} (no \texttt{Mathlib}), compiling cleanly across 16 modules (36 Lake build jobs, 0 warnings, 0 \texttt{sorry}s). In the Lean codebase, \emph{local basins} and \emph{backward generations} retain their original working names (\texttt{Rooms.lean}, \texttt{InFloor}, \texttt{dfloor\_cycle}), and $\Phi$ is named \texttt{forwardK}.
 
 \begin{center}
 \footnotesize

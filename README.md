@@ -22,7 +22,7 @@ This repository contains the paper and zero-dependency Lean 4 formalization for 
 
 3. **Generalized $h$-Cycle Bounds (`CycleBounds`, `H2Cycles`, `GeneralHCycles`):**
    - Shifting by $-1$ via $k = (x-1)/8$ flips the error sign on $L_1$ steps ($h_j \ge 0 \implies 2^a k \le 3k'$), so all $L_1$ steps drop out of the cycle product inequality.
-   - Parameterizing cycles by the number $h$ of higher-layer ($L_2+$) visits (so the Simons–de Weger peak count is $m_{\mathrm{SdW}} = h + r$ with $r$ arbitrary $L_1$ steps):
+   - Parameterizing cycles by the number $h$ of higher-layer ($L_2+$) visits (where the Simons–de Weger peak count always satisfies $m_{\mathrm{SdW}} \ge h$, while $r$ arbitrary $L_1$ steps drop out):
      - **Unconditional $x_{\min}$ bound:** $2^A x_{\min}^h < 3^M (x_{\min} + 2)^h$ and $L_1$-contraction $2^{2M - N - h} < 3^{M - h}$.
      - **Universal $h$-step exponential bound:** $2^A (2^{x-1}-1)^h < 3^M (2^{x-1})^h$ for $(27^h - 17^h)x \le 10 \cdot 17^{h-1} N$ (via backward $k$-propagation and valley coupling).
      - **No $h \in \{1, 2, 3\}$ cycles** (modulo Rhin 1987, with **no** external $x_{\min}$ assumption), strictly generalizing Steiner (1977) and Simons (2005) to arbitrarily large $m_{\mathrm{SdW}}$.
