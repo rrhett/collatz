@@ -291,18 +291,18 @@ private theorem checkReachesTree_sound : ∀ d lo, checkReachesTree d lo = true 
     | inl hlt => exact ih lo h.1 k hk1 hlt hkG
     | inr hge => exact ih (lo + 2 ^ d) h.2 k hge (by omega) hkG
 
-private theorem reaches_one_in_floor_aux :
+private theorem reaches_one_in_gen_aux :
     ∀ t k x, InLayer 1 k x → iter collatzOdd t x = 1 → ReachesZero k := by
   intro t
   induction t using Nat.strongRecOn with
   | ind t ih =>
     intro k x hx ht
     cases k with
-    | zero => exact ⟨0, InFloor.zero⟩
+    | zero => exact ⟨0, InGen.zero⟩
     | succ k' =>
       have h1_L1 : InLayer 1 0 1 := ⟨0, by decide⟩
-      have hge : forwardSteps (k' + 1) ≤ t := by
-        cases Nat.lt_or_ge t (forwardSteps (k' + 1)) with
+      have hge : PhiSteps (k' + 1) ≤ t := by
+        cases Nat.lt_or_ge t (PhiSteps (k' + 1)) with
         | inl hlt =>
           cases t with
           | zero =>
@@ -310,19 +310,19 @@ private theorem reaches_one_in_floor_aux :
             have := (inLayer_unique (by omega) (by omega) hx h1_L1).2
             omega
           | succ t' =>
-            have hnot := forwardK_first_L1 hx (by omega : 0 < t' + 1) hlt 0
+            have hnot := Phi_first_L1 hx (by omega : 0 < t' + 1) hlt 0
             rw [ht] at hnot
             exact absurd h1_L1 hnot
         | inr hge => exact hge
-      let s := forwardSteps (k' + 1)
-      have hs_pos : s ≥ 1 := forwardSteps_pos (k' + 1)
-      have hy_L1 : InLayer 1 (forwardK (k' + 1)) (iter collatzOdd s x) := forwardK_hits_L1 hx
+      let s := PhiSteps (k' + 1)
+      have hs_pos : s ≥ 1 := PhiSteps_pos (k' + 1)
+      have hy_L1 : InLayer 1 (Phi (k' + 1)) (iter collatzOdd s x) := Phi_hits_L1 hx
       have hy_reach : iter collatzOdd (t - s) (iter collatzOdd s x) = 1 := by
         rw [← iter_add]
         have : s + (t - s) = t := by omega
         rw [this]; exact ht
-      rcases ih (t - s) (by omega) (forwardK (k' + 1)) (iter collatzOdd s x) hy_L1 hy_reach with ⟨i, hi⟩
-      exact ⟨i + 1, InFloor.step hi ⟨by omega, rfl⟩⟩
+      rcases ih (t - s) (by omega) (Phi (k' + 1)) (iter collatzOdd s x) hy_L1 hy_reach with ⟨i, hi⟩
+      exact ⟨i + 1, InGen.step hi ⟨by omega, rfl⟩⟩
 
 theorem reachesZero_of_le_G0 {k : Nat} (hk1 : 1 ≤ k) (hkG : k ≤ G0) : ReachesZero k := by
   have hfast := checkReachesTree_sound 11 1 checkReachesTree_1824 k hk1 (by unfold G0 at hkG; omega) hkG
@@ -331,7 +331,7 @@ theorem reachesZero_of_le_G0 {k : Nat} (hk1 : 1 ≤ k) (hkG : k ≤ G0) : Reache
     refine ⟨0, ?_⟩
     unfold layerNode layerPrincipal layerMod layerRes
     simp only [Nat.reduceAdd, Nat.reducePow, Nat.one_mod, ↓reduceIte]
-  exact reaches_one_in_floor_aux t k (8 * k + 1) hL1 ht
+  exact reaches_one_in_gen_aux t k (8 * k + 1) hL1 ht
 
 /-- Exact lower bound on `resCount81 r N` for all `N ≤ G0`. -/
 theorem exactResCount81_le_resCount81 {r N : Nat} (hr : r < 81) (hN : N ≤ G0) :
@@ -525,8 +525,8 @@ theorem primMap46_sound {f : PrimMap46} (hf : f ∈ primMaps46) {k : Nat}
     (hk1 : 1 ≤ k) (hdom : k % 3 ^ f.m = f.domR) :
     ((3 ^ f.m : Nat) : Int) * (evalMap46 f k : Int) = ((2 ^ f.a : Nat) : Int) * (k : Int) + f.h ∧
     1 ≤ evalMap46 f k ∧
-    forwardSteps (evalMap46 f k) = f.m ∧
-    forwardK (evalMap46 f k) = k := by
+    PhiSteps (evalMap46 f k) = f.m ∧
+    Phi (evalMap46 f k) = k := by
   have hval := List.all_eq_true.mp primMaps46_all_valid f hf
   unfold primMap46ValidB at hval
   simp only [Bool.and_eq_true] at hval
@@ -601,7 +601,7 @@ theorem primMap46_sound {f : PrimMap46} (hf : f ∈ primMaps46) {k : Nat}
   by_cases hm1 : f.m = 1
   · simp only [hm1, beq_self_eq_true, ↓reduceIte, Bool.and_eq_true, beq_iff_eq] at hform
     rcases hform with ⟨ha, hh⟩
-    have hrev : forwardSteps (evalMap46 f k) = 1 ∧ forwardK (evalMap46 f k) = k := by
+    have hrev : PhiSteps (evalMap46 f k) = 1 ∧ Phi (evalMap46 f k) = k := by
       apply (L1_reverse_complete k (evalMap46 f k)).mpr
       refine ⟨f.param1, ?_⟩
       rw [hm1, ha, hh] at hmul_int
@@ -619,7 +619,7 @@ theorem primMap46_sound {f : PrimMap46} (hf : f ∈ primMaps46) {k : Nat}
     have ha : f.a = f.m + 1 + f.param2 + 2 * f.param1 := beq_iff_eq.mp hform.1.2
     have hh : f.h = ((2 ^ (f.m - 1 + f.param2) * 4 ^ f.param1 : Nat) : Int) -
         ((3 ^ (f.m - 2) * (4 ^ f.param1 + 2) : Nat) : Int) := beq_iff_eq.mp hform.2
-    have hrev : forwardSteps (evalMap46 f k) = f.m ∧ forwardK (evalMap46 f k) = k := by
+    have hrev : PhiSteps (evalMap46 f k) = f.m ∧ Phi (evalMap46 f k) = k := by
       apply (Ln_reverse_complete hm2 k (evalMap46 f k)).mpr
       refine ⟨f.param1, f.param2, hd, ?_⟩
       have h2pow : 2 ^ f.a = 2 ^ (f.m + 1 + f.param2) * 4 ^ f.param1 := by
@@ -901,7 +901,7 @@ theorem weighted_disjoint_step81 (N : Nat) (Mof : PrimMap46 → Nat)
     rcases activePairs81_mem.mp hp_mem with ⟨hr, hf, hdom⟩
     have hs := primMap46_sound hf hk1 (primMap46_dom_of_mod81 hf hkr hdom)
     subst heq
-    exact ⟨⟨i + 1, InFloor.step hi ⟨hs.2.1, hs.2.2.2⟩⟩, primMap46_minWeight_le hf hr hk1 hkr hdom⟩
+    exact ⟨⟨i + 1, InGen.step hi ⟨hs.2.1, hs.2.2.2⟩⟩, primMap46_minWeight_le hf hr hk1 hkr hdom⟩
   exact Nat.le_trans hinj_sum (weightedCount_ge_disjoint_sum items hdisj_items hdom_items N)
 
 /-! ### 5. Geometric Grid `grid46` (`r = 21/20`, `α = 2/3`) & Shrinking-Map Telescoping -/

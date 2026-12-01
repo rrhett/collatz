@@ -8,7 +8,7 @@ elementarily provable vs. where Baker's theorem / Diophantine approximation ente
 
 ## 1. Conjecture 8 & Conjecture 15 (Primitive Fixed Points & Crossing Analysis)
 - **No `L₁ → L₁` positive fixed points (`no_L1_pos_fixed_point`)**:
-  For all `k > 0`, `forwardSteps k = 1 → forwardK k ≠ k`.
+  For all `k > 0`, `PhiSteps k = 1 → Phi k ≠ k`.
 - **No shrinking primitive fixed points (`no_shrinking_primitive_fixed_point`)**:
   Every shrinking `higherReverseMap n t d` (`2^(n+1+d) * 4^t < 3^n`) satisfies
   `k' < k` for all `k, k' ∈ ℕ` in its graph (so never `k' = k`).
@@ -28,7 +28,7 @@ elementarily provable vs. where Baker's theorem / Diophantine approximation ente
   `{k | k % 9 = 8 ∨ k % 27 = 2 ∨ k % 27 = 20}` (3-adic Haar measure `5/27`).
 - **Exact sealing at `M = 9` (`sieve_covered_by_M9`)**:
   Conversely, every `k` with `k % 9 = 8 ∨ k % 27 = 2 ∨ k % 27 = 20` has a strictly
-  smaller preimage `k' < k` with `forwardK k' = k` and `forwardSteps k' ≤ 9`.
+  smaller preimage `k' < k` with `Phi k' = k` and `PhiSteps k' ≤ 9`.
   Thus all shrinking primitives for `n ≥ 10` are 100% redundant!
 - **Minimal-counterexample corollary (`minimal_unreached_outside_sieve`)**:
   Any minimal `k` outside `⋃ Aᵢ` must avoid `8 (mod 9) ∪ 2 (mod 27) ∪ 20 (mod 27)`.
@@ -40,8 +40,8 @@ namespace CollatzLean
 
 /-- **Conjecture 8 (`n = 1` case)**:
     No `L₁ → L₁` primitive reverse map has a positive fixed point (`k > 0`). -/
-theorem no_L1_pos_fixed_point {k : Nat} (hk : k > 0) (hs : forwardSteps k = 1) :
-    forwardK k ≠ k := by
+theorem no_L1_pos_fixed_point {k : Nat} (hk : k > 0) (hs : PhiSteps k = 1) :
+    Phi k ≠ k := by
   intro hfix
   rcases (L1_reverse_complete k k).mp ⟨hs, hfix⟩ with ⟨j, hj⟩
   have hpow : 2 ^ (j + 2) ≥ 4 := by
@@ -218,47 +218,47 @@ theorem expanding_primitive_diophantine_bound {n t d k k' : Nat} (hn : n ≥ 2)
   omega
 
 /-- **Conjecture 8 (Complete Elementary Reduction)**:
-    Any positive 1-floor self-loop (`k > 0`, `forwardK k = k`) must have `n = forwardSteps k ≥ 2`
+    Any positive 1-floor self-loop (`k > 0`, `Phi k = k`) must have `n = PhiSteps k ≥ 2`
     and must arise from an expanding primitive violating the Baker-type bound
     `3 * c_n * (2^(n+1+d) * 4^t - 3^n) ≤ 4 * 4^t - 1`. -/
-theorem pos_fixed_point_diophantine_bound {k : Nat} (hk : k > 0) (hfix : forwardK k = k) :
-    forwardSteps k ≥ 2 ∧
+theorem pos_fixed_point_diophantine_bound {k : Nat} (hk : k > 0) (hfix : Phi k = k) :
+    PhiSteps k ≥ 2 ∧
     ∃ t d : Nat, d ≤ 1 ∧
-      3 ^ (forwardSteps k) < 2 ^ (forwardSteps k + 1 + d) * 4 ^ t ∧
-      3 * (if forwardSteps k % 2 = 1 then 1 else 3) *
-        (2 ^ (forwardSteps k + 1 + d) * 4 ^ t - 3 ^ (forwardSteps k)) ≤ 4 * 4 ^ t - 1 := by
-  have hpos : forwardSteps k ≥ 1 := forwardSteps_pos k
-  have hne1 : forwardSteps k ≠ 1 := fun hs => no_L1_pos_fixed_point hk hs hfix
-  have hn2 : forwardSteps k ≥ 2 := by omega
+      3 ^ (PhiSteps k) < 2 ^ (PhiSteps k + 1 + d) * 4 ^ t ∧
+      3 * (if PhiSteps k % 2 = 1 then 1 else 3) *
+        (2 ^ (PhiSteps k + 1 + d) * 4 ^ t - 3 ^ (PhiSteps k)) ≤ 4 * 4 ^ t - 1 := by
+  have hpos : PhiSteps k ≥ 1 := PhiSteps_pos k
+  have hne1 : PhiSteps k ≠ 1 := fun hs => no_L1_pos_fixed_point hk hs hfix
+  have hn2 : PhiSteps k ≥ 2 := by omega
   refine ⟨hn2, ?_⟩
   rcases (Ln_reverse_complete hn2 k k).mp ⟨rfl, hfix⟩ with ⟨t, d, hd, hlin⟩
   -- Rule out shrinking (`2^(n+1+d) * 4^t < 3^n`), since shrinking gives `k < k`.
-  have hexp : 3 ^ (forwardSteps k) < 2 ^ (forwardSteps k + 1 + d) * 4 ^ t := by
-    cases Nat.lt_or_ge (2 ^ (forwardSteps k + 1 + d) * 4 ^ t) (3 ^ (forwardSteps k)) with
+  have hexp : 3 ^ (PhiSteps k) < 2 ^ (PhiSteps k + 1 + d) * 4 ^ t := by
+    cases Nat.lt_or_ge (2 ^ (PhiSteps k + 1 + d) * 4 ^ t) (3 ^ (PhiSteps k)) with
     | inl hshrink =>
       have hlt := shrinking_higher_strictly_decreases hn2 hshrink hlin
       omega
     | inr hge =>
       -- Cannot be equal since `2^a ≠ 3^n` for `n ≥ 2` (even vs odd).
-      have hne : 2 ^ (forwardSteps k + 1 + d) * 4 ^ t ≠ 3 ^ (forwardSteps k) := by
+      have hne : 2 ^ (PhiSteps k + 1 + d) * 4 ^ t ≠ 3 ^ (PhiSteps k) := by
         intro heq
-        have heven : (2 ^ (forwardSteps k + 1 + d) * 4 ^ t) % 2 = 0 := by
-          have hexp2 : forwardSteps k + 1 + d = (forwardSteps k + d) + 1 := by omega
+        have heven : (2 ^ (PhiSteps k + 1 + d) * 4 ^ t) % 2 = 0 := by
+          have hexp2 : PhiSteps k + 1 + d = (PhiSteps k + d) + 1 := by omega
           rw [hexp2, Nat.pow_succ, Nat.mul_comm _ 2, Nat.mul_assoc]
           omega
-        have hodd : 3 ^ (forwardSteps k) % 2 = 1 := by
+        have hodd : 3 ^ (PhiSteps k) % 2 = 1 := by
           clear heq heven
-          induction forwardSteps k with
+          induction PhiSteps k with
           | zero => decide
           | succ m ih => rw [Nat.pow_succ, Nat.mul_mod, ih]
         omega
       omega
-  -- Also `k ≥ arrivalKRes (forwardSteps k)` since `k = descendToL1 (forwardSteps k) k0`.
-  have hk_ge : k ≥ arrivalKRes (forwardSteps k) := by
+  -- Also `k ≥ arrivalKRes (PhiSteps k)` since `k = descendToL1 (PhiSteps k) k0`.
+  have hk_ge : k ≥ arrivalKRes (PhiSteps k) := by
     have hspec := decodeLayer_spec (x := 6 * k + 1) (by omega)
-    have hdesc : forwardK k = 3 ^ (forwardSteps k - 1) * (decodeLayer (6 * k + 1)).2.1 +
-        arrivalKRes (forwardSteps k) := by
-      unfold forwardK forwardSteps
+    have hdesc : Phi k = 3 ^ (PhiSteps k - 1) * (decodeLayer (6 * k + 1)).2.1 +
+        arrivalKRes (PhiSteps k) := by
+      unfold Phi PhiSteps
       exact descendToL1_closed_form hspec.1 _
     rw [hfix] at hdesc
     omega
@@ -350,13 +350,13 @@ theorem shrinking_primitive_in_sieve {n t d k k' : Nat} (hn : n ≥ 2) (hd : d �
       right; left
       omega
   | inr hn4 =>
-    -- For all `n ≥ 4`, `forwardK k' = k` with `forwardSteps k' = n` gives `k = 3^(n-1) * k0 + arrivalKRes n`,
+    -- For all `n ≥ 4`, `Phi k' = k` with `PhiSteps k' = n` gives `k = 3^(n-1) * k0 + arrivalKRes n`,
     -- and since `27 ∣ 3^(n-1)` and `arrivalKRes n % 27 = 20`, we have `k % 27 = 20`!
     have hcomp := (Ln_reverse_complete hn k k').mpr ⟨t, d, hd, hlin⟩
     have hspec := decodeLayer_spec (x := 6 * k' + 1) (by omega)
     have hk_desc : k = 3 ^ (n - 1) * (decodeLayer (6 * k' + 1)).2.1 + arrivalKRes n := by
       rw [← hcomp.2]
-      unfold forwardK
+      unfold Phi
       have hs : (decodeLayer (6 * k' + 1)).1 = n := hcomp.1
       rw [hs]
       exact descendToL1_closed_form (by omega) _
@@ -370,24 +370,24 @@ theorem shrinking_primitive_in_sieve {n t d k k' : Nat} (hn : n ≥ 2) (hd : d �
     right; right
     omega
 
-/-- Helper: build a strictly smaller preimage `k' < k` with `forwardSteps k' = n` and
-    `forwardK k' = k` from a concrete shrinking witness `(n, t, d)`. -/
+/-- Helper: build a strictly smaller preimage `k' < k` with `PhiSteps k' = n` and
+    `Phi k' = k` from a concrete shrinking witness `(n, t, d)`. -/
 private theorem witness_shrinking {n t d k k' : Nat} (hn : n ≥ 2) (hd : d ≤ 1)
     (hshrink : 2 ^ (n + 1 + d) * 4 ^ t < 3 ^ n)
     (hlin : ((3 ^ n : Nat) : Int) * (k' : Int) =
       ((2 ^ (n + 1 + d) * 4 ^ t : Nat) : Int) * (k : Int) +
       (((2 ^ (n - 1 + d) * 4 ^ t : Nat) : Int) - ((3 ^ (n - 2) * (4 ^ t + 2) : Nat) : Int))) :
-    k' < k ∧ forwardSteps k' = n ∧ forwardK k' = k := by
+    k' < k ∧ PhiSteps k' = n ∧ Phi k' = k := by
   refine ⟨shrinking_higher_strictly_decreases hn hshrink hlin, ?_⟩
   exact (Ln_reverse_complete hn k k').mpr ⟨t, d, hd, hlin⟩
 
 /-- **Conjecture 30 (`M = 9` Primitive Sealing)**:
     Every `k ∈ ℕ` in `8 (mod 9) ∪ 2 (mod 27) ∪ 20 (mod 27)` has a strictly smaller preimage
-    `k' < k` with `forwardK k' = k` and `forwardSteps k' ≤ 9`.
+    `k' < k` with `Phi k' = k` and `PhiSteps k' ≤ 9`.
     Combined with `shrinking_primitive_in_sieve`, all shrinking primitives for `n ≥ 10`
     are completely redundant! -/
 theorem sieve_covered_by_M9 {k : Nat} (hk : InPrimitiveSieve k) :
-    ∃ k' < k, forwardSteps k' ≤ 9 ∧ forwardK k' = k := by
+    ∃ k' < k, PhiSteps k' ≤ 9 ∧ Phi k' = k := by
   rcases hk with h8 | h2 | h20
   · -- `k % 9 = 8`: `n = 2, t = 0, d = 0` (`(8k - 1)/9`)
     have hw := witness_shrinking (n := 2) (t := 0) (d := 0) (k := k) (k' := (8 * k - 1) / 9)
@@ -458,20 +458,20 @@ theorem sieve_covered_by_M9 {k : Nat} (hk : InPrimitiveSieve k) :
 
 /-- **Corollary (Minimal Unreached `k` Avoids the Primitive Sieve)**:
     If `k_min` is the smallest natural number not in any floor `Aᵢ`
-    (i.e. `¬ ∃ i, InFloor i k_min`, while every `k' < k_min` lies in some floor),
+    (i.e. `¬ ∃ i, InGen i k_min`, while every `k' < k_min` lies in some floor),
     then `k_min` cannot lie in `8 (mod 9) ∪ 2 (mod 27) ∪ 20 (mod 27)`. -/
 theorem minimal_unreached_outside_sieve {k : Nat}
-    (hnot : ¬ ∃ i, InFloor i k)
-    (hmin : ∀ k' < k, ∃ i, InFloor i k') :
+    (hnot : ¬ ∃ i, InGen i k)
+    (hmin : ∀ k' < k, ∃ i, InGen i k') :
     ¬ InPrimitiveSieve k := by
   intro hsieve
   rcases sieve_covered_by_M9 hsieve with ⟨k', hlt, _, hfwd⟩
   rcases hmin k' hlt with ⟨i, hi⟩
-  -- Since `k' ∈ Aᵢ` and `forwardK k' = k`, we must have `k ∈ A_{i-1}` (or `k = 0 ∈ A₀`), contradicting `hnot`!
+  -- Since `k' ∈ Aᵢ` and `Phi k' = k`, we must have `k ∈ A_{i-1}` (or `k = 0 ∈ A₀`), contradicting `hnot`!
   cases hi with
   | zero =>
-    rw [forwardK_zero] at hfwd
-    exact hnot ⟨0, hfwd ▸ InFloor.zero⟩
+    rw [Phi_zero] at hfwd
+    exact hnot ⟨0, hfwd ▸ InGen.zero⟩
   | step hprev hr =>
     rw [hr.2] at hfwd
     exact hnot ⟨_, hfwd ▸ hprev⟩

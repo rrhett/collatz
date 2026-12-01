@@ -1,10 +1,10 @@
 import CollatzLean.Layers
 
 /-!
-# CollatzLean.Rooms
+# CollatzLean.Basins
 
-Formalization of the **Layer Partition**, **Rooms & Floors (`Aᵢ`)**, and
-**Conjectures 2, 6, 6.1 (1), and 10** — carefully separating what is unconditionally
+Formalization of the **Layer Partition**, **Local Basins & Backward Generations (`Aᵢ`)**,
+and the induced map `Phi` (Φ), carefully separating what is unconditionally
 provable from what is equivalent to the Collatz Conjecture:
 
 ## Unconditionally Proven (No CC Assumed)
@@ -14,18 +14,18 @@ provable from what is equivalent to the Collatz Conjecture:
 2. **Iterated Layer Descent (`layer_descend_to_L1`, `layer_no_early_L1`)**:
    Every node in `Lₙ(k)` (`n ≥ 1`) descends in `n - 1` odd Collatz steps into
    `L₁(descendToL1 n k)`, without hitting `L₁` at any earlier step.
-3. **Conjecture 6 — Unique Forward `k`-Map (`forwardK`, `forwardK_hits_L1`, `forwardK_first_L1`, `forwardK_unique`)**:
-   Every `k ∈ ℕ` has a unique `k' = forwardK k` such that `L₁(k)` descends into `L₁(k')`
+3. **Unique Induced Map `Phi` (`Phi`, `Phi_hits_L1`, `Phi_first_L1`, `Phi_unique`)**:
+   Every `k ∈ ℕ` has a unique `k' = Phi k` such that `L₁(k)` descends into `L₁(k')`
    with no intermediate `L₁` hits.
-4. **Conjecture 2 — Disjoint Floors (`floor_disjoint`)**:
-   With `A₀ = {0}` and `A_{i+1} = {k' > 0 | forwardK k' ∈ Aᵢ}`, we have
-   `InFloor i k → InFloor j k → i = j` unconditionally (from determinism of `forwardK`).
-5. **Conjecture 10 — Floor-to-`L₁` Lifting (`floor_reaches_one`)**:
+4. **Disjoint Backward Generations (`gen_disjoint`)**:
+   With `A₀ = {0}` and `A_{i+1} = {k' > 0 | Phi k' ∈ Aᵢ}`, we have
+   `InGen i k → InGen j k → i = j` unconditionally (from determinism of `Phi`).
+5. **Generation-to-`L₁` Lifting (`gen_reaches_one`)**:
    If `k ∈ Aᵢ` for some `i`, then every `x ∈ L₁(k)` reaches `1` under `collatzOdd`.
 
 ## Proven as an Equivalence (Does NOT Assume or Prove CC)
-6. **Conjecture 6.1 / 1 (`collatz_iff_floors_span`)**:
-   `CollatzConjecture ↔ ∀ k, ∃ i, InFloor i k`.
+6. **Reduction Equivalence (`collatz_iff_gens_span`)**:
+   `CollatzConjecture ↔ ∀ k, ∃ i, InGen i k`.
 -/
 
 namespace CollatzLean
@@ -568,14 +568,14 @@ theorem layer_no_early_L1 {n k x m : Nat} (hn : n ≥ 1) (hx : InLayer n k x) (h
 /-! ### 5. Conjecture 6: Unique Forward `k`-Map -/
 
 /-- Number of odd Collatz steps for `L₁(k)` to hit its next `L₁` layer (always `≥ 1`). -/
-def forwardSteps (k : Nat) : Nat :=
+def PhiSteps (k : Nat) : Nat :=
   (decodeLayer (6 * k + 1)).1
 
 /-- The unique `k'` such that `L₁(k)` descends into `L₁(k')` without intermediate `L₁` hits. -/
-def forwardK (k : Nat) : Nat :=
+def Phi (k : Nat) : Nat :=
   descendToL1 (decodeLayer (6 * k + 1)).1 (decodeLayer (6 * k + 1)).2.1
 
-theorem forwardSteps_pos (k : Nat) : forwardSteps k ≥ 1 :=
+theorem PhiSteps_pos (k : Nat) : PhiSteps k ≥ 1 :=
   (decodeLayer_spec (x := 6 * k + 1) (by omega)).1
 
 /-- One odd step from any `x ∈ L₁(k)` lands in the unique layer of `6k + 1`. -/
@@ -601,21 +601,21 @@ theorem inLayer_L1_first_step {k x : Nat} (hx : InLayer 1 k x) :
     rw [hprin, collatzOdd_8k1]
     exact h6k
 
-/-- **Conjecture 6 (Existence)**: Every `x ∈ L₁(k)` reaches `L₁(forwardK k)` in `forwardSteps k` steps. -/
-theorem forwardK_hits_L1 {k x : Nat} (hx : InLayer 1 k x) :
-    InLayer 1 (forwardK k) (iter collatzOdd (forwardSteps k) x) := by
-  have hpos : forwardSteps k ≥ 1 := forwardSteps_pos k
-  have heq : forwardSteps k = (forwardSteps k - 1) + 1 := by omega
+/-- **Conjecture 6 (Existence)**: Every `x ∈ L₁(k)` reaches `L₁(Phi k)` in `PhiSteps k` steps. -/
+theorem Phi_hits_L1 {k x : Nat} (hx : InLayer 1 k x) :
+    InLayer 1 (Phi k) (iter collatzOdd (PhiSteps k) x) := by
+  have hpos : PhiSteps k ≥ 1 := PhiSteps_pos k
+  have heq : PhiSteps k = (PhiSteps k - 1) + 1 := by omega
   have hstep1 := inLayer_L1_first_step hx
   have hdesc := layer_descend_to_L1 hpos hstep1
   rw [heq, Nat.add_comm, iter_add]
-  simpa [forwardK, forwardSteps, iter] using hdesc
+  simpa [Phi, PhiSteps, iter] using hdesc
 
-/-- **Conjecture 6 (Minimality)**: No `x ∈ L₁(k)` hits `L₁` strictly between `0` and `forwardSteps k`. -/
-theorem forwardK_first_L1 {k x m : Nat} (hx : InLayer 1 k x)
-    (hm0 : 0 < m) (hm : m < forwardSteps k) :
+/-- **Conjecture 6 (Minimality)**: No `x ∈ L₁(k)` hits `L₁` strictly between `0` and `PhiSteps k`. -/
+theorem Phi_first_L1 {k x m : Nat} (hx : InLayer 1 k x)
+    (hm0 : 0 < m) (hm : m < PhiSteps k) :
     ∀ k', ¬ InLayer 1 k' (iter collatzOdd m x) := by
-  have hpos : forwardSteps k ≥ 1 := forwardSteps_pos k
+  have hpos : PhiSteps k ≥ 1 := PhiSteps_pos k
   have hstep1 := inLayer_L1_first_step hx
   have heq : m = 1 + (m - 1) := by omega
   rw [heq, iter_add]
@@ -623,52 +623,52 @@ theorem forwardK_first_L1 {k x m : Nat} (hx : InLayer 1 k x)
 
 /-- **Conjecture 6 (Uniqueness)**:
     If any `x ∈ L₁(k)` first hits `L₁(k')` at step `s ≥ 1` (with no earlier `L₁` hits),
-    then `s = forwardSteps k` and `k' = forwardK k`. -/
-theorem forwardK_unique {k k' x s : Nat} (hx : InLayer 1 k x)
+    then `s = PhiSteps k` and `k' = Phi k`. -/
+theorem Phi_unique {k k' x s : Nat} (hx : InLayer 1 k x)
     (hs : s ≥ 1)
     (hhit : InLayer 1 k' (iter collatzOdd s x))
     (hmin : ∀ m, 0 < m → m < s → ∀ k'', ¬ InLayer 1 k'' (iter collatzOdd m x)) :
-    s = forwardSteps k ∧ k' = forwardK k := by
-  have hs_eq : s = forwardSteps k := by
-    cases Nat.lt_trichotomy s (forwardSteps k) with
+    s = PhiSteps k ∧ k' = Phi k := by
+  have hs_eq : s = PhiSteps k := by
+    cases Nat.lt_trichotomy s (PhiSteps k) with
     | inl hlt =>
-      exact absurd hhit (forwardK_first_L1 hx hs hlt k')
+      exact absurd hhit (Phi_first_L1 hx hs hlt k')
     | inr hrest =>
       cases hrest with
       | inl heq => exact heq
       | inr hgt =>
-        exact absurd (forwardK_hits_L1 hx) (hmin (forwardSteps k) (forwardSteps_pos k) hgt (forwardK k))
+        exact absurd (Phi_hits_L1 hx) (hmin (PhiSteps k) (PhiSteps_pos k) hgt (Phi k))
   subst hs_eq
-  have hk_eq := (inLayer_unique (by omega) (by omega) hhit (forwardK_hits_L1 hx)).2
+  have hk_eq := (inLayer_unique (by omega) (by omega) hhit (Phi_hits_L1 hx)).2
   exact ⟨rfl, hk_eq⟩
 
-theorem forwardK_zero : forwardK 0 = 0 := by
+theorem Phi_zero : Phi 0 = 0 := by
   have h1 : InLayer 1 0 1 := ⟨0, by decide⟩
   have hhit : InLayer 1 0 (iter collatzOdd 1 1) := by
     rw [iter_succ, iter_zero, collatzOdd_one]
     exact h1
-  exact (forwardK_unique h1 (by omega) hhit (by intro m hm0 hm1; omega)).2.symm
+  exact (Phi_unique h1 (by omega) hhit (by intro m hm0 hm1; omega)).2.symm
 
 /-! ### 6. Reverse Map `R`, Floors `Aᵢ`, and Conjectures 2, 10, 6.1 (1) -/
 
-/-- `k' ∈ R(k)`: `k' > 0` and `L₁(k')` descends directly into `Room(k)` (i.e. `forwardK k' = k`). -/
+/-- `k' ∈ R(k)`: `k' > 0` and `L₁(k')` descends directly into `Room(k)` (i.e. `Phi k' = k`). -/
 def InR (k k' : Nat) : Prop :=
-  k' > 0 ∧ forwardK k' = k
+  k' > 0 ∧ Phi k' = k
 
 /-- Floor membership `k ∈ Aᵢ`: `A₀ = {0}`, `A_{i+1} = ⋃_{k ∈ Aᵢ} R(k)`. -/
-inductive InFloor : Nat → Nat → Prop where
-  | zero : InFloor 0 0
-  | step {i k k' : Nat} : InFloor i k → InR k k' → InFloor (i + 1) k'
+inductive InGen : Nat → Nat → Prop where
+  | zero : InGen 0 0
+  | step {i k k' : Nat} : InGen i k → InR k k' → InGen (i + 1) k'
 
-theorem inFloor_iter_eq_zero {i k : Nat} (h : InFloor i k) :
-    iter forwardK i k = 0 := by
+theorem inGen_iter_eq_zero {i k : Nat} (h : InGen i k) :
+    iter Phi i k = 0 := by
   induction h with
   | zero => rfl
   | step _ hr ih =>
     rw [iter_succ, hr.2, ih]
 
-theorem inFloor_iter_pos {i k : Nat} (h : InFloor i k) :
-    ∀ t < i, iter forwardK t k > 0 := by
+theorem inGen_iter_pos {i k : Nat} (h : InGen i k) :
+    ∀ t < i, iter Phi t k > 0 := by
   induction h with
   | zero => intro t ht; omega
   | step _ hr ih =>
@@ -681,19 +681,19 @@ theorem inFloor_iter_pos {i k : Nat} (h : InFloor i k) :
 
 /-- **Conjecture 2 (Disjoint Floors — Unconditional)**:
     No `k` belongs to two distinct floors `Aᵢ` and `Aⱼ` (`i ≠ j`).
-    Note: This holds unconditionally from determinism of `forwardK`, without assuming CC. -/
-theorem floor_disjoint {i j k : Nat} (hi : InFloor i k) (hj : InFloor j k) : i = j := by
+    Note: This holds unconditionally from determinism of `Phi`, without assuming CC. -/
+theorem gen_disjoint {i j k : Nat} (hi : InGen i k) (hj : InGen j k) : i = j := by
   cases Nat.lt_trichotomy i j with
   | inl hlt =>
-    have h0 := inFloor_iter_eq_zero hi
-    have hpos := inFloor_iter_pos hj i hlt
+    have h0 := inGen_iter_eq_zero hi
+    have hpos := inGen_iter_pos hj i hlt
     omega
   | inr hrest =>
     cases hrest with
     | inl heq => exact heq
     | inr hgt =>
-      have h0 := inFloor_iter_eq_zero hj
-      have hpos := inFloor_iter_pos hi j hgt
+      have h0 := inGen_iter_eq_zero hj
+      have hpos := inGen_iter_pos hi j hgt
       omega
 
 /-- Every element of `L₁(0)` reaches `1` in 2 odd steps. -/
@@ -712,7 +712,7 @@ theorem layer1_zero_reaches_one {x : Nat} (hx : InLayer 1 0 x) : ReachesOne x :=
 
 /-- **Conjecture 10 (Floor-to-`L₁` Lifting — Unconditional)**:
     If `k ∈ Aᵢ` for some floor `i`, then every `x ∈ L₁(k)` reaches `1`. -/
-theorem floor_reaches_one {i k : Nat} (hf : InFloor i k) :
+theorem gen_reaches_one {i k : Nat} (hf : InGen i k) :
     ∀ x, InLayer 1 k x → ReachesOne x := by
   induction hf with
   | zero =>
@@ -720,24 +720,24 @@ theorem floor_reaches_one {i k : Nat} (hf : InFloor i k) :
     exact layer1_zero_reaches_one hx
   | step _ hr ih =>
     intro x hx
-    have hhit : InLayer 1 (forwardK _) (iter collatzOdd (forwardSteps _) x) := forwardK_hits_L1 hx
+    have hhit : InLayer 1 (Phi _) (iter collatzOdd (PhiSteps _) x) := Phi_hits_L1 hx
     rw [hr.2] at hhit
     rcases ih _ hhit with ⟨t, ht⟩
-    exact ⟨forwardSteps _ + t, by rw [iter_add, ht]⟩
+    exact ⟨PhiSteps _ + t, by rw [iter_add, ht]⟩
 
-/-- Helper for `CollatzConjecture → ∀ k, ∃ i, InFloor i k`:
+/-- Helper for `CollatzConjecture → ∀ k, ∃ i, InGen i k`:
     Strong induction on the number of steps `t` from any `x ∈ L₁(k)` to `1`. -/
-private theorem reaches_one_in_floor (t : Nat) :
-    ∀ k x, InLayer 1 k x → iter collatzOdd t x = 1 → ∃ i, InFloor i k := by
+private theorem reaches_one_in_gen (t : Nat) :
+    ∀ k x, InLayer 1 k x → iter collatzOdd t x = 1 → ∃ i, InGen i k := by
   induction t using Nat.strongRecOn with
   | ind t ih =>
     intro k x hx ht
     cases k with
-    | zero => exact ⟨0, InFloor.zero⟩
+    | zero => exact ⟨0, InGen.zero⟩
     | succ k =>
       have h1_L1 : InLayer 1 0 1 := ⟨0, by decide⟩
-      have ht_ge : forwardSteps (k + 1) ≤ t := by
-        cases Nat.lt_or_ge t (forwardSteps (k + 1)) with
+      have ht_ge : PhiSteps (k + 1) ≤ t := by
+        cases Nat.lt_or_ge t (PhiSteps (k + 1)) with
         | inl hlt =>
           cases t with
           | zero =>
@@ -746,86 +746,86 @@ private theorem reaches_one_in_floor (t : Nat) :
             have hk0 := (inLayer_unique (by omega) (by omega) hx h1_L1).2
             omega
           | succ t' =>
-            have hnot := forwardK_first_L1 hx (by omega : 0 < t' + 1) hlt 0
+            have hnot := Phi_first_L1 hx (by omega : 0 < t' + 1) hlt 0
             rw [ht] at hnot
             exact absurd h1_L1 hnot
         | inr hge => exact hge
-      let s := forwardSteps (k + 1)
-      have hs_pos : s ≥ 1 := forwardSteps_pos (k + 1)
-      have hy_L1 : InLayer 1 (forwardK (k + 1)) (iter collatzOdd s x) := forwardK_hits_L1 hx
+      let s := PhiSteps (k + 1)
+      have hs_pos : s ≥ 1 := PhiSteps_pos (k + 1)
+      have hy_L1 : InLayer 1 (Phi (k + 1)) (iter collatzOdd s x) := Phi_hits_L1 hx
       have hy_reach : iter collatzOdd (t - s) (iter collatzOdd s x) = 1 := by
         rw [← iter_add]
         have hadd : s + (t - s) = t := by omega
         rw [hadd]
         exact ht
-      rcases ih (t - s) (by omega) (forwardK (k + 1)) (iter collatzOdd s x) hy_L1 hy_reach with ⟨i, hi⟩
-      exact ⟨i + 1, InFloor.step hi ⟨by omega, rfl⟩⟩
+      rcases ih (t - s) (by omega) (Phi (k + 1)) (iter collatzOdd s x) hy_L1 hy_reach with ⟨i, hi⟩
+      exact ⟨i + 1, InGen.step hi ⟨by omega, rfl⟩⟩
 
 /-- **Conjecture 6.1 / Conjecture 1 (Equivalence to the Collatz Conjecture)**:
     The Collatz Conjecture holds if and only if every `k ∈ ℕ` lies on some floor `Aᵢ`. -/
-theorem collatz_iff_floors_span :
-    CollatzConjecture ↔ ∀ k : Nat, ∃ i : Nat, InFloor i k := by
+theorem collatz_iff_gens_span :
+    CollatzConjecture ↔ ∀ k : Nat, ∃ i : Nat, InGen i k := by
   constructor
   · intro hCC k
     have hx_L1 : InLayer 1 k (layerPrincipal 1 k) := ⟨0, rfl⟩
     have hx_odd : layerPrincipal 1 k % 2 = 1 := layerPrincipal_odd (by omega) k
     rcases hCC (layerPrincipal 1 k) hx_odd with ⟨t, ht⟩
-    exact reaches_one_in_floor t k (layerPrincipal 1 k) hx_L1 ht
+    exact reaches_one_in_gen t k (layerPrincipal 1 k) hx_L1 ht
   · intro hspan x hodd
     rcases layerNode_exists hodd with ⟨n, k, i, hn, hi⟩
     have hx : InLayer n k x := ⟨i, hi⟩
     have hL1 : InLayer 1 (descendToL1 n k) (iter collatzOdd (n - 1) x) :=
       layer_descend_to_L1 hn hx
     rcases hspan (descendToL1 n k) with ⟨fl, hfl⟩
-    rcases floor_reaches_one hfl _ hL1 with ⟨t, ht⟩
+    rcases gen_reaches_one hfl _ hL1 with ⟨t, ht⟩
     exact ⟨(n - 1) + t, by rw [iter_add, ht]⟩
 
-/-- A descending `forwardK`-chain of length `len` from `k` to `0` (visiting `0` for the first time at `len`). -/
+/-- A descending `Phi`-chain of length `len` from `k` to `0` (visiting `0` for the first time at `len`). -/
 def DescendingChain (k len : Nat) : Prop :=
-  iter forwardK len k = 0 ∧ ∀ t < len, iter forwardK t k > 0
+  iter Phi len k = 0 ∧ ∀ t < len, iter Phi t k > 0
 
-/-- `k ∈ Aᵢ` if and only if `k` has a descending `forwardK`-chain of length `i` to `0`. -/
-theorem inFloor_iff_descendingChain (i k : Nat) :
-    InFloor i k ↔ DescendingChain k i := by
+/-- `k ∈ Aᵢ` if and only if `k` has a descending `Phi`-chain of length `i` to `0`. -/
+theorem inGen_iff_descendingChain (i k : Nat) :
+    InGen i k ↔ DescendingChain k i := by
   constructor
   · intro h
-    exact ⟨inFloor_iter_eq_zero h, inFloor_iter_pos h⟩
+    exact ⟨inGen_iter_eq_zero h, inGen_iter_pos h⟩
   · induction i generalizing k with
     | zero =>
       rintro ⟨h0, _⟩
       rw [iter_zero] at h0
       subst h0
-      exact InFloor.zero
+      exact InGen.zero
     | succ i ih =>
       rintro ⟨h0, hpos⟩
       have hk_pos : k > 0 := hpos 0 (by omega)
-      have hnext : DescendingChain (forwardK k) i := by
+      have hnext : DescendingChain (Phi k) i := by
         refine ⟨by simpa [iter_succ] using h0, fun t ht => ?_⟩
         simpa [iter_succ] using hpos (t + 1) (by omega)
-      exact InFloor.step (ih (forwardK k) hnext) ⟨hk_pos, rfl⟩
+      exact InGen.step (ih (Phi k) hnext) ⟨hk_pos, rfl⟩
 
 /-- **Conjecture 7 (Equivalence to the Collatz Conjecture)**:
     The Collatz Conjecture holds if and only if every `k ∈ ℕ` has a unique descending
-    `forwardK`-chain to `0`. -/
+    `Phi`-chain to `0`. -/
 theorem collatz_iff_unique_chain :
     CollatzConjecture ↔
       ∀ k : Nat, ∃ len : Nat, DescendingChain k len ∧ ∀ len', DescendingChain k len' → len' = len := by
-  rw [collatz_iff_floors_span]
+  rw [collatz_iff_gens_span]
   constructor
   · intro hspan k
     rcases hspan k with ⟨i, hi⟩
-    refine ⟨i, (inFloor_iff_descendingChain i k).mp hi, fun len' hlen' => ?_⟩
-    exact floor_disjoint ((inFloor_iff_descendingChain len' k).mpr hlen') hi
+    refine ⟨i, (inGen_iff_descendingChain i k).mp hi, fun len' hlen' => ?_⟩
+    exact gen_disjoint ((inGen_iff_descendingChain len' k).mpr hlen') hi
   · intro huniq k
     rcases huniq k with ⟨len, hlen, _⟩
-    exact ⟨len, (inFloor_iff_descendingChain len k).mpr hlen⟩
+    exact ⟨len, (inGen_iff_descendingChain len k).mpr hlen⟩
 
 /-- **Conjecture 11 (Equivalence to the Collatz Conjecture)**:
     The Collatz Conjecture holds if and only if for every `N`, finitely many floors
     `A₀ ∪ ... ∪ Aₘ` cover all `k < N` (equivalently, `min (ℕ \ ⋃_{i ≤ m} Aᵢ) → ∞`). -/
 theorem collatz_iff_bounded_prefixes :
-    CollatzConjecture ↔ ∀ N : Nat, ∃ m : Nat, ∀ k < N, ∃ i ≤ m, InFloor i k := by
-  rw [collatz_iff_floors_span]
+    CollatzConjecture ↔ ∀ N : Nat, ∃ m : Nat, ∀ k < N, ∃ i ≤ m, InGen i k := by
+  rw [collatz_iff_gens_span]
   constructor
   · intro hspan N
     induction N with

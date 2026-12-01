@@ -1,4 +1,4 @@
-import CollatzLean.Rooms
+import CollatzLean.Basins
 import CollatzLean.EquivClass
 
 /-!
@@ -18,12 +18,12 @@ and complete classification of all primitive `k`-CC reverse maps):
    matches only finitely many `Lₙ` arrival congruences (none for `n > x + 1`).
 3. **Conjecture 5.1 (`L1_reverse_iff`, `L1_reverse_complete`)**:
    Complete characterization of all 1-step (`L₁ → L₁`) primitive reverse maps:
-   `forwardSteps k' = 1 ∧ forwardK k' = k ↔ ∃ j, 3 * k' = 2^(j + 2) * k + aL1 j`,
+   `PhiSteps k' = 1 ∧ Phi k' = k ↔ ∃ j, 3 * k' = 2^(j + 2) * k + aL1 j`,
    where `aL1` is OEIS `A061547` (`0, 1, 2, 6, 10, 26, 42, 106, ...`).
 4. **Conjecture 4.1 (`Ln_reverse_iff`, `Ln_reverse_complete`, `r1p_eq`..`r3d_eq`)**:
    Complete characterization of all higher-layer (`Lₙ`-mediated, `n ≥ 2`) primitive
    reverse maps in one unified formula:
-   `forwardSteps k' = n ∧ forwardK k' = k ↔ ∃ t d, d ≤ 1 ∧ 3^n * k' = 2^(n+1+d) * 4^t * k + 2^(n-1+d) * 4^t - 3^(n-2) * (4^t + 2)`,
+   `PhiSteps k' = n ∧ Phi k' = k ↔ ∃ t d, d ≤ 1 ∧ 3^n * k' = 2^(n+1+d) * 4^t * k + 2^(n-1+d) * 4^t - 3^(n-2) * (4^t + 2)`,
    which splits by `t = 3j + r` (`r ∈ {0, 1, 2}`) and `d ∈ {0, 1}` into the exact six
    families `r1p, r1d, r2p, r2d, r3p, r3d` of Conjecture 4.1.
 -/
@@ -311,12 +311,12 @@ theorem L1_reverse_iff (k k' j : Nat) :
     `k'` maps directly from `L₁(k')` to `L₁(k)` in 1 odd step if and only if
     `3 * k' = 2^(j + 2) * k + aL1 j` for some `j : Nat`. -/
 theorem L1_reverse_complete (k k' : Nat) :
-    (forwardSteps k' = 1 ∧ forwardK k' = k) ↔ ∃ j : Nat, 3 * k' = 2 ^ (j + 2) * k + aL1 j := by
+    (PhiSteps k' = 1 ∧ Phi k' = k) ↔ ∃ j : Nat, 3 * k' = 2 ^ (j + 2) * k + aL1 j := by
   constructor
   · rintro ⟨hs, hk⟩
     have hspec := decodeLayer_spec (x := 6 * k' + 1) (by omega)
-    unfold forwardSteps at hs
-    unfold forwardK at hk
+    unfold PhiSteps at hs
+    unfold Phi at hk
     rw [hs] at hk hspec
     simp only [descendToL1] at hk
     rw [hk] at hspec
@@ -325,7 +325,7 @@ theorem L1_reverse_complete (k k' : Nat) :
     have hnode : 6 * k' + 1 = layerNode 1 k j := (L1_reverse_iff k k' j).mpr hj
     have hspec := decodeLayer_spec (x := 6 * k' + 1) (by omega)
     have huniq := layerNode_unique hspec.1 (by omega) (hspec.2.trans hnode)
-    unfold forwardSteps forwardK
+    unfold PhiSteps Phi
     rw [huniq.1, huniq.2.1]
     exact ⟨rfl, rfl⟩
 
@@ -500,10 +500,10 @@ theorem Ln_node_iff_linear {n : Nat} (hn : n ≥ 2) (k0 k' t d : Nat) (hd : d �
     omega
 
 /-- **Conjecture 4.1 (Complete Unified Characterization of `Lₙ`-Mediated Primitive Maps)**:
-    For any `n ≥ 2`, `forwardSteps k' = n ∧ forwardK k' = k` if and only if `k` satisfies
+    For any `n ≥ 2`, `PhiSteps k' = n ∧ Phi k' = k` if and only if `k` satisfies
     the unified affine equation for some `t : Nat` and `d ≤ 1`. -/
 theorem Ln_reverse_complete {n : Nat} (hn : n ≥ 2) (k k' : Nat) :
-    (forwardSteps k' = n ∧ forwardK k' = k) ↔
+    (PhiSteps k' = n ∧ Phi k' = k) ↔
       ∃ t d : Nat, d ≤ 1 ∧
         ((3 ^ n : Nat) : Int) * (k' : Int) =
           ((2 ^ (n + 1 + d) * 4 ^ t : Nat) : Int) * (k : Int) +
@@ -511,8 +511,8 @@ theorem Ln_reverse_complete {n : Nat} (hn : n ≥ 2) (k k' : Nat) :
   constructor
   · rintro ⟨hs, hk⟩
     have hspec := decodeLayer_spec (x := 6 * k' + 1) (by omega)
-    unfold forwardSteps at hs
-    unfold forwardK at hk
+    unfold PhiSteps at hs
+    unfold Phi at hk
     rw [hs] at hk hspec
     let k0 := (decodeLayer (6 * k' + 1)).2.1
     let i := (decodeLayer (6 * k' + 1)).2.2
@@ -662,7 +662,7 @@ theorem Ln_reverse_complete {n : Nat} (hn : n ≥ 2) (k k' : Nat) :
       (Ln_node_iff_linear hn k0 k' t d hd).mpr hlin
     have hspec := decodeLayer_spec (x := 6 * k' + 1) (by omega)
     have huniq := layerNode_unique hspec.1 (by omega) (hspec.2.trans hnode)
-    unfold forwardSteps forwardK
+    unfold PhiSteps Phi
     rw [huniq.1, huniq.2.1]
     exact ⟨rfl, hk_eq⟩
 
@@ -780,11 +780,11 @@ theorem Ln_reverse_parity {n t d k k' : Nat} (hn : n ≥ 2)
     · intro h0; omega
 
 /-- **Conjecture 16 (At Most Two Odd `k'` Outputs per Layer `Lₙ`, `n ≥ 2`)**:
-    For any `n ≥ 2` and `k ∈ ℕ`, there are at most two odd `k'` with `forwardSteps k' = n`
-    and `forwardK k' = k` (specifically, the `t = 0, d = 0` and `t = 0, d = 1` maps). -/
+    For any `n ≥ 2` and `k ∈ ℕ`, there are at most two odd `k'` with `PhiSteps k' = n`
+    and `Phi k' = k` (specifically, the `t = 0, d = 0` and `t = 0, d = 1` maps). -/
 theorem conj16_odd_outputs_at_most_two {n k : Nat} (hn : n ≥ 2) :
     ∃ k0 k1 : Nat, ∀ k' : Nat,
-      forwardSteps k' = n → forwardK k' = k → k' % 2 = 1 → (k' = k0 ∨ k' = k1) := by
+      PhiSteps k' = n → Phi k' = k → k' % 2 = 1 → (k' = k0 ∨ k' = k1) := by
   let num0 : Int := ((2 ^ (n + 1) : Nat) : Int) * (k : Int) +
     (((2 ^ (n - 1) : Nat) : Int) - ((3 ^ (n - 2) * 3 : Nat) : Int))
   let num1 : Int := ((2 ^ (n + 2) : Nat) : Int) * (k : Int) +

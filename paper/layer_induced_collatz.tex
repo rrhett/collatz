@@ -41,7 +41,7 @@ and a Pure Lean~4 Formalization}
 We study an induced first-return reduction $\Phi : \Z_{\ge 0} \to \Z_{\ge 0}$ of the odd Collatz (Syracuse) map obtained by partitioning the odd positive integers into layers $L_n(k)$ modulo $4x+1$ and dual-node coalescence. The Collatz conjecture is equivalent to the connectivity of the backward tree of $\Phi$ to $k = 0$. Within this framework we establish three families of results, all formally verified in zero-dependency Lean~4 (without \texttt{Mathlib}):
 \begin{enumerate}[label=(\roman*),leftmargin=2em]
   \item \emph{Algebraic rigidity and $\Zthree$/$\Ztwo$ duality.} Every achievable reverse composition $F(k) = (2^a k + h)/3^m$ satisfies the barrier $3h < 2^a - 3^m$ and the bound $|h| < \frac{5}{72}\,2^a 3^m$, making $F$ uniquely determined by its domain and codomain congruences via balanced CRT. Compositions of total $(2,3)$-exponents $(A, M)$ biject with binary words in $\{0,1\}^{A-2}$ of Hamming weight $M-1$. In $\Zthree$, shrinking compositions are dense yet cover strictly less than $94\%$ of Haar measure (a fat Cantor complement), while in $\Ztwo$ their measure decays exponentially, recovering Terras's almost-all drop theorem.
-  \item \emph{Generalized $h$-cycle bounds.} Shifting by $-1$ via $k = (x-1)/8$ flips the error sign on $L_1$ steps so that all $L_1$ steps drop out of the cycle product inequality. Parameterizing cycles by the number $h$ of higher-layer ($L_2+$) visits—where the Simons--de Weger peak count always satisfies $m_{\mathrm{SdW}} \ge h$, while $r$ arbitrary $L_1$ steps are absorbed—we prove a valley-coupled drop bound and a universal $h$-step exponential bound. Combined with Rhin's effective linear-form bound, this rules out all $h \in \{1,2,3\}$ cycles unconditionally (with no external $x_{\min}$ assumption), strictly generalizing Steiner's $1$-cycle and Simons's $2$-cycle theorems to arbitrarily large $m_{\mathrm{SdW}}$. Combined with Barina's verification $x_{\min} \ge 2^{71}$, it eliminates all $h \le 75$ cycles.
+  \item \emph{Generalized $h$-cycle bounds.} Shifting by $-1$ via $k = (x-1)/8$ flips the error sign on $L_1$ steps so that all $L_1$ steps drop out of the cycle product inequality. Parameterizing cycles by the number $h$ of higher-layer ($L_2+$) visits—where the Simons--de Weger peak count always satisfies $m_{\mathrm{SdW}} \ge h$, while $r$ arbitrary $L_1$ steps are absorbed—we prove a valley-coupled drop bound, a universal $h$-step exponential bound, and an arc-partition mixed $(x_{\min}, y)$ bound. Combined with Rhin's effective linear-form bound, this rules out all $h \in \{1,2,3\}$ cycles unconditionally (with no external $x_{\min}$ assumption), strictly generalizing Steiner's $1$-cycle and Simons's $2$-cycle theorems to arbitrarily large $m_{\mathrm{SdW}}$. Combined with Barina's verification $x_{\min} \ge 2^{71}$ and an 8-round Hercher-style continued-fraction bootstrap, it eliminates all $h \le 88$ cycles.
   \item \emph{Unconditional $\Omega(N^{2/3})$ power-law density.} Merging principal and dual $(4x+1)$-orbits eliminates the dead $0 \bmod 3$ residue class of standard odd Collatz, enabling an elementary signed-lag Krasikov--Lagarias telescoping proof of $|\{1 \le k \le N : k \text{ reaches } 0\}| = \Omega(N^{2/3})$ on $\Z/81\Z$.
 \end{enumerate}
 We also document why this reduction does not bypass the classical barriers to the full Collatz conjecture.
@@ -99,7 +99,7 @@ Let $k_0 \to k_1 \to \dots \to k_{d-1} \to k_0$ ($k_i > 0$) be a non-trivial cyc
     2^A (2^{x-1}-1)^h < 3^M (2^{x-1})^h.
   \]
   Consequently, for every fixed $h \ge 1$, Rhin's effective linear-form bound~\cite{Rhin1987} implies an explicit finite upper bound $M \le M_{\max}(h)$ (Section~\ref{sec:hcycles}) with no external $x_{\min}$ hypothesis.
-  \item \emph{Explicit eliminations:} Assuming Rhin's bound~\cite{Rhin1987}, there are no non-trivial cycles with $h \in \{1, 2, 3\}$ (for any $r \ge 0$, hence arbitrarily large $m_{\mathrm{SdW}}$). Assuming in addition Barina's verification $x_{\min} \ge 2^{71}$~\cite{Barina2025}, there are no non-trivial cycles with $h \le 75$.
+  \item \emph{Explicit eliminations:} Assuming Rhin's bound~\cite{Rhin1987}, there are no non-trivial cycles with $h \in \{1, 2, 3\}$ (for any $r \ge 0$, hence arbitrarily large $m_{\mathrm{SdW}}$). Assuming in addition Barina's verification $x_{\min} \ge 2^{71}$~\cite{Barina2025}, a one-shot comparison eliminates all $h \le 75$, and an 8-round Hercher-style continued-fraction bootstrap eliminates all $h \le 88$.
 \end{enumerate}
 \end{theorem}
 
@@ -509,17 +509,32 @@ Assuming~\eqref{eq:rhin}, $\Phi$ has no non-trivial cycles with $h \in \{1, 2, 3
 \end{itemize}
 \end{corollary}
 
-\begin{corollary}[No $h \le 75$ Cycles Under Barina + Rhin]
+\begin{corollary}[No $h \le 75$ Cycles (One-Shot) and No $h \le 88$ Cycles (8-Round Bootstrap)]
 \label{cor:h75}
-Assuming~\eqref{eq:rhin} and Barina's computational verification $x_{\min} \ge 2^{71}$~\cite{Barina2025}, $\Phi$ has no non-trivial cycles with $h \le 75$.
+Assuming~\eqref{eq:rhin} and Barina's computational verification $x_{\min} \ge 2^{71}$~\cite{Barina2025}:
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item \emph{One-shot bound:} $\Phi$ has no non-trivial cycles with $h \le 75$.
+  \item \emph{Arc-partition Hercher bootstrap:} $\Phi$ has no non-trivial cycles with $h \le 88$.
+\end{enumerate}
 \end{corollary}
 
 \begin{proof}
-For $1 \le h \le 75$, Theorem~\ref{thm:cycle-product}(b) with $x_{\min} = 2^{71}$ gives $A \ln 2 - M \ln 3 < h \ln(1 + 2/2^{71})$. Checking the best positive rational approximations to $\log_2 3$ shows that $M$ must be at least the $37$-th convergent denominator $q_{37} = 4{,}640{,}282{,}259{,}296{,}926{,}456$. On the other hand, Theorem~\ref{thm:general-h} together with~\eqref{eq:rhin} forces $M < q_{37}$ for every $1 \le h \le 75$, leaving zero overlap between $[M_{\min}, \infty)$ and $[2h, M_{\max}]$.
+For (a), when $1 \le h \le 75$, Theorem~\ref{thm:cycle-product}(b) with $x_{\min} = 2^{71}$ gives $A \ln 2 - M \ln 3 < h \ln(1 + 2/2^{71})$. Checking the best positive rational approximations to $\log_2 3$ shows that $M$ must be at least the $37$-th convergent denominator $q_{37} = 4{,}640{,}282{,}259{,}296{,}926{,}456$, whereas Theorem~\ref{thm:general-h} together with~\eqref{eq:rhin} forces $M < q_{37}$ for every $1 \le h \le 75$.
+
+For (b), we adapt Hercher's iterative bootstrap~\cite[Theorem~21 and Lemma~22]{Hercher2023} to $h$-cycles via an arc-partition bound. Fix a threshold $y \ge 2$ and call a higher-layer visit $j$ \emph{good} if either $n_j \ge y$ or some forward visit on the cycle achieves valley coupling with $2^{y-1} 3^Q \le 2^T - 2^{Q+1}$ (yielding factor $2^{y-1}/(2^{y-1}-1)$), and \emph{bad} otherwise (yielding factor $(x_{\min}+2)/x_{\min}$). If a cycle has $b \ge 1$ bad visits, partitioning the cycle into $b$ contiguous arcs starting at the bad visits and applying the cyclic pigeonhole argument with $\beta = 27/17$ on each arc gives
+\[
+  10\cdot 17^{h_2 - 1} N < \sum_{r=1}^b 17^{h_2 - L_r}(27^{L_r} - 17^{L_r})\, y
+  \le \bigl((27^{h_2} - 17^{h_2}) + 10\cdot 17^{h_2 - 1} b_{\max}\bigr)\, y
+\]
+whenever $b \ge b_{\max} + 1$ and $h \le h_2 + b_{\max}$, by convexity of $L \mapsto 17^{h_2 - L}(27^L - 17^L)$. Contrapositively, whenever $\bigl((27^{h_2}-17^{h_2}) + 10\cdot 17^{h_2-1} b_{\max}\bigr) y \le 10\cdot 17^{h_2-1} N$, at most $b_{\max}$ visits are bad, so
+\[
+  2^A x_{\min}^{b_{\max}} (2^{y-1} - 1)^h < 3^M (x_{\min} + 2)^{b_{\max}} (2^{y-1})^h.
+\]
+Starting from $M \ge 2h$ (which via Theorem~\ref{thm:cycle-product}(b) gives $A/M < \log_2 3 + \frac{1}{2\ln 2}\ln(1 + 2/2^{71})$ and hence $M \ge 7.2057 \times 10^{10}$ by continued fractions) and iterating 7 rounds with $(h_2, b_{\max}, y) = (41, 47, 101)$, $(63, 25, 100)$, $(75, 13, 82)$, $(80, 8, 94)$, $(84, 4, 88)$, $(86, 2, 99)$, and $(88, 0, 103)$ using $17 N > 7 M$ drives the lower bound on $M$ through $1.882 \times 10^{15}$, $3.976 \times 10^{17}$, $4.640 \times 10^{18}$, $2.744 \times 10^{19}$, $7.769 \times 10^{19}$, $2.056 \times 10^{20}$, and finally $M \ge 5.2254 \times 10^{24}$. On the other hand, Theorem~\ref{thm:general-h} together with~\eqref{eq:rhin} forces $M \le M_{\max}(88) \approx 1.893 \times 10^{21} < 5.2254 \times 10^{24}$, a contradiction.
 \end{proof}
 
 \begin{remark}[Comparison with Hercher (2023)]
-Hercher~\cite{Hercher2023} eliminated all Simons--de Weger $m$-cycles with $m_{\mathrm{SdW}} \le 91$, which is stronger than Corollary~\ref{cor:h75} whenever $m_{\mathrm{SdW}} \le 91$. However, since $m_{\mathrm{SdW}}$ can be arbitrarily larger than $h$ (Proposition~\ref{prop:parity-h-sdw} and Remark~\ref{rem:sdw-vs-hr}), Hercher's bound does not cover cycles with $h \le 75$ and $m_{\mathrm{SdW}} \ge 92$, all of which are ruled out by Corollary~\ref{cor:h75}.
+Hercher~\cite{Hercher2023} eliminated all Simons--de Weger $m$-cycles with $m_{\mathrm{SdW}} \le 91$, which is stronger than Corollary~\ref{cor:h75}(b) whenever $m_{\mathrm{SdW}} \le 91$. However, since $m_{\mathrm{SdW}}$ can be arbitrarily larger than $h$ (Proposition~\ref{prop:parity-h-sdw} and Remark~\ref{rem:sdw-vs-hr}), Hercher's bound does not cover cycles with $h \le 88$ and $m_{\mathrm{SdW}} \ge 92$, all of which are ruled out by Corollary~\ref{cor:h75}(b).
 \end{remark}
 
 \section{Unconditional $\Omega(N^{2/3})$ Power-Law Density}
@@ -583,7 +598,7 @@ It is important to state clearly where the layer-induced reduction hits the same
 
 \subsection{Pure Lean~4 Formalization}
 
-All main results (Theorems~\ref{thm:main-rigidity}--\ref{thm:main-density} and their supporting lemmas, as indexed below) are formalized in a self-contained Lean~4 project (\texttt{leanprover/lean4:v4.36.0}) with \textbf{zero external dependencies} (no \texttt{Mathlib}), compiling cleanly across 16 modules (36 Lake build jobs, 0 warnings, 0 \texttt{sorry}s). In the Lean codebase, \emph{local basins} and \emph{backward generations} retain their original working names (\texttt{Rooms.lean}, \texttt{InFloor}, \texttt{dfloor\_cycle}), and $\Phi$ is named \texttt{forwardK}.
+All main results (Theorems~\ref{thm:main-rigidity}--\ref{thm:main-density} and their supporting lemmas, as indexed below) are formalized in a self-contained Lean~4 project (\texttt{leanprover/lean4:v4.36.0}) with \textbf{zero external dependencies} (no \texttt{Mathlib}), compiling cleanly across 17 modules (38 Lake build jobs, 0 warnings, 0 \texttt{sorry}s).
 
 \begin{center}
 \footnotesize
@@ -593,9 +608,9 @@ Paper Result & Lean Module & Key Declaration(s) \\
 \midrule
 Lemma~\ref{lem:coalescence} & \texttt{Basic.lean} & \texttt{collatzOdd\_f4}, \texttt{collatzOdd\_coalesce\_8k1} \\
 Prop.~\ref{prop:layer-descent} & \texttt{Layers.lean} & \texttt{layer\_step\_principal}, \texttt{layer\_step\_dual} \\
- & \texttt{Rooms.lean} & \texttt{layerNode\_exists}, \texttt{layerNode\_unique}, \\
+ & \texttt{Basins.lean} & \texttt{layerNode\_exists}, \texttt{layerNode\_unique}, \\
  & & \texttt{layer\_descend\_to\_L1} \\
-Prop.~\ref{prop:cc-equiv} & \texttt{Rooms.lean} & \texttt{floor\_disjoint}, \texttt{collatz\_iff\_floors\_span} \\
+Prop.~\ref{prop:cc-equiv} & \texttt{Basins.lean} & \texttt{gen\_disjoint}, \texttt{collatz\_iff\_gens\_span} \\
 Prop.~\ref{prop:primitives} & \texttt{PrimitiveMaps.lean} & \texttt{L1\_reverse\_complete}, \texttt{Ln\_reverse\_complete} \\
 Theorem~\ref{thm:barrier} & \texttt{Barrier.lean} & \texttt{shrinking\_neg\_const}, \texttt{cycle\_must\_be\_expanding} \\
  & \texttt{CycleBounds.lean} & \texttt{achievable\_satisfiesBarrier} \\
@@ -605,21 +620,23 @@ Theorem~\ref{thm:bijection} & \texttt{Combinatorics.lean} & \texttt{encodeWord\_
 Theorem~\ref{thm:duality} & \texttt{Cycles.lean} & \texttt{shrinking\_compositions\_dense\_3adic} \\
  & \texttt{SievePlateau.lean} & \texttt{conj31\_shrinking\_union\_bound}, \\
  & & \texttt{terras\_2adic\_slice\_bound} \\
-Theorem~\ref{thm:cycle-product} & \texttt{CycleBounds.lean} & \texttt{dfloor\_cycle\_product\_bound}, \\
- & & \texttt{dfloor\_cycle\_xmin\_bound}, \\
- & & \texttt{dfloor\_cycle\_L1\_contraction} \\
+Theorem~\ref{thm:cycle-product} & \texttt{CycleBounds.lean} & \texttt{Phi\_cycle\_product\_bound}, \\
+ & & \texttt{Phi\_cycle\_xmin\_bound}, \\
+ & & \texttt{Phi\_cycle\_L1\_contraction} \\
 Cor.~\ref{cor:h123} ($h=1,2$) & \texttt{CycleBounds.lean} & \texttt{no\_h1\_cycle\_of\_baker\_bound} \\
  & \texttt{H2Cycles.lean} & \texttt{no\_h2\_cycle\_of\_baker\_bound} \\
-Thm.~\ref{thm:general-h}, Cor.~\ref{cor:h123}--\ref{cor:h75} & \texttt{GeneralHCycles.lean} & \texttt{dfloor\_cycle\_general\_h\_bound}, \\
+Thm.~\ref{thm:general-h}, Cor.~\ref{cor:h123}--\ref{cor:h75}(a) & \texttt{GeneralHCycles.lean} & \texttt{Phi\_cycle\_general\_h\_bound}, \\
  & & \texttt{no\_h3\_cycle\_of\_baker\_bound}, \\
  & & \texttt{no\_cycle\_h\_le\_75\_of\_barina\_rhin} \\
+Cor.~\ref{cor:h75}(b) ($h \le 88$) & \texttt{HercherBootstrap.lean} & \texttt{Phi\_cycle\_bad\_visit\_bound}, \\
+ & & \texttt{no\_cycle\_h\_le\_88\_of\_barina\_rhin} \\
 Theorem~\ref{thm:main-density} ($\Omega(\sqrt{N})$) & \texttt{PowerLawDensity.lean} & \texttt{power\_law\_density\_half} \\
 Theorem~\ref{thm:main-density} ($\Omega(N^{2/3})$) & \texttt{PowerLawTwoThirds.lean} & \texttt{power\_law\_density\_two\_thirds} \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-For Corollaries~\ref{cor:h123} and~\ref{cor:h75}, the external analytic bounds from Rhin~\cite{Rhin1987} ($M \le 283, 859, 1928$ and $M < q_{37}$) and Barina~\cite{Barina2025} ($x_{\min} \ge 2^{71}$ + $q_{37}$) are passed as explicit hypotheses to the Lean theorems; an accompanying Python script (\texttt{scripts/verify\_rhin\_cutoffs.py}) independently verifies these exact numerical cutoffs at 100-digit decimal precision.
+For Corollaries~\ref{cor:h123} and~\ref{cor:h75}, the external analytic bounds from Rhin~\cite{Rhin1987} ($M \le 283, 859, 1928$, $M < q_{37}$, and $M < 5.2254 \times 10^{24}$) and Barina~\cite{Barina2025} ($x_{\min} \ge 2^{71}$ plus the continued-fraction steps) are passed as explicit hypotheses to the Lean theorems; an accompanying Python script (\texttt{scripts/verify\_rhin\_cutoffs.py}) independently verifies these exact numerical cutoffs at 150-digit decimal precision.
 
 \section*{Acknowledgments and AI Assistance Disclosure}
 

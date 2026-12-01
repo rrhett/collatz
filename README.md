@@ -11,7 +11,7 @@ This repository contains the paper and zero-dependency Lean 4 formalization for 
 
 ## Main Results
 
-1. **Layer Partition, Rigidity, and Exact Enumeration (`Basic`, `Layers`, `Rooms`, `PrimitiveMaps`, `Barrier`, `Rigidity`, `Combinatorics`):**
+1. **Layer Partition, Rigidity, and Exact Enumeration (`Basic`, `Layers`, `Basins`, `PrimitiveMaps`, `Barrier`, `Rigidity`, `Combinatorics`):**
    - Every odd integer belongs to a unique layer $L_n(k)$ and descends deterministically in $n-1$ odd steps into $L_1$, inducing $\Phi : \mathbb{Z}_{\ge 0} \to \mathbb{Z}_{\ge 0}$ with disjoint backward generations $A_i$ such that $\text{CC} \iff \bigcup_{i \ge 0} A_i = \mathbb{Z}_{\ge 0}$.
    - Every achievable reverse composition $F(k) = (2^a k + h)/3^m$ satisfies the barrier $3h < 2^a - 3^m$ and $|h| < \frac{5}{72} 2^a 3^m$, making $F$ uniquely determined by its $(\bmod 3^m, \bmod 2^a)$ residue classes via balanced CRT.
    - Compositions $\Sigma^*(A, M)$ biject via run-length encoding with $\{0,1\}^{A-2}$ of Hamming weight $M-1$, giving $|\Sigma^*(A, M)| = \binom{A-2}{M-1}$.
@@ -20,13 +20,14 @@ This repository contains the paper and zero-dependency Lean 4 formalization for 
    - Shrinking compositions ($2^A < 3^M$) are dense in $\mathbb{Z}_3$, yet their union has $3$-adic Haar measure strictly $< 0.94$ (leaving a nowhere-dense fat Cantor set of positive measure).
    - Dually, in $\mathbb{Z}_2$, the Haar measure of shrinking cylinders at level $A$ decays exponentially ($\le A (49/50)^A$), recovering Terras's almost-all drop theorem for $\Phi$.
 
-3. **Generalized $h$-Cycle Bounds (`CycleBounds`, `H2Cycles`, `GeneralHCycles`):**
+3. **Generalized $h$-Cycle Bounds (`CycleBounds`, `H2Cycles`, `GeneralHCycles`, `HercherBootstrap`):**
    - Shifting by $-1$ via $k = (x-1)/8$ flips the error sign on $L_1$ steps ($h_j \ge 0 \implies 2^a k \le 3k'$), so all $L_1$ steps drop out of the cycle product inequality.
    - Parameterizing cycles by the number $h$ of higher-layer ($L_2+$) visits (where the Simons–de Weger peak count always satisfies $m_{\mathrm{SdW}} \ge h$, while $r$ arbitrary $L_1$ steps drop out):
      - **Unconditional $x_{\min}$ bound:** $2^A x_{\min}^h < 3^M (x_{\min} + 2)^h$ and $L_1$-contraction $2^{2M - N - h} < 3^{M - h}$.
      - **Universal $h$-step exponential bound:** $2^A (2^{x-1}-1)^h < 3^M (2^{x-1})^h$ for $(27^h - 17^h)x \le 10 \cdot 17^{h-1} N$ (via backward $k$-propagation and valley coupling).
+     - **Arc-partition mixed $(x_{\min}, y)$ bound:** Partitioning a cycle at its bad visits limits $x_{\min}$-bounded visits to at most $b_{\max}$ whenever $((27^{h_2} - 17^{h_2}) + 10\cdot 17^{h_2-1} b_{\max}) y \le 10\cdot 17^{h_2-1} N$.
      - **No $h \in \{1, 2, 3\}$ cycles** (modulo Rhin 1987, with **no** external $x_{\min}$ assumption), strictly generalizing Steiner (1977) and Simons (2005) to arbitrarily large $m_{\mathrm{SdW}}$.
-     - **No $h \le 75$ cycles** under Barina ($x_{\min} \ge 2^{71}$) + Rhin (1987).
+     - **No $h \le 88$ cycles** under Barina ($x_{\min} \ge 2^{71}$) + Rhin (1987) via an 8-round Hercher-style continued-fraction bootstrap (upgrading the one-shot $h \le 75$ bound).
 
 4. **Unconditional $\Omega(N^{2/3})$ Power-Law Density (`PowerLawDensity`, `PowerLawTwoThirds`):**
    - Merging principal ($8k+1$) and dual ($16k+3$) $(4x+1)$-orbits eliminates the dead $0 \bmod 3$ residue class of standard odd Collatz.
@@ -62,7 +63,7 @@ Requires [Lean 4](https://leanprover-community.github.io/get_started.html) (`v4.
 cd lean
 lake build
 ```
-All 16 modules build across 36 jobs with 0 warnings and 0 `sorry`s.
+All 17 modules build across 38 jobs with 0 warnings and 0 `sorry`s.
 
 ### Analytic Cutoff Verification (Rhin 1987 + Barina)
 Uses only the Python 3 standard library (`decimal`, `math`):

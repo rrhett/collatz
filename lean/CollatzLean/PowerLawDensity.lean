@@ -4,7 +4,7 @@ import CollatzLean.PrimitiveMaps
 # CollatzLean.PowerLawDensity
 
 Formalization of **Theorem 41 (Unconditional Power-Law Lower Bound in `k`-CC)**:
-Let `ReachesZero k := ∃ i, InFloor i k` be the set of `k`-coordinates whose `L₁(k)` room
+Let `ReachesZero k := ∃ i, InGen i k` be the set of `k`-coordinates whose `L₁(k)` room
 reaches `1` under the odd Collatz map, and let
 `reachableCount N = |{k ∈ {1, ..., N} | ReachesZero k}|`.
 
@@ -215,7 +215,7 @@ theorem weightedCount_le_const_mul {wt : Nat → Nat} {Q : Nat → Prop} {B : Na
 /-! ### 2. `k`-CC Reachability Counts & Mod-3 Weights -/
 
 /-- `k` lies on some floor `Aᵢ` (equivalently, `L₁(k)` reaches `1`). -/
-def ReachesZero (k : Nat) : Prop := ∃ i : Nat, InFloor i k
+def ReachesZero (k : Nat) : Prop := ∃ i : Nat, InGen i k
 
 /-- Number of reachable `k ∈ {1, ..., N}`. -/
 noncomputable def reachableCount (N : Nat) : Nat := countUpTo ReachesZero N
@@ -278,11 +278,11 @@ theorem resCount_le_WCount {r : Nat} (hr : r < 9) (N : Nat) : resCount r N ≤ W
   have hcase : r = 0 ∨ r = 1 ∨ r = 2 ∨ r = 3 ∨ r = 4 ∨ r = 5 ∨ r = 6 ∨ r = 7 ∨ r = 8 := by omega
   rcases hcase with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> omega
 
-/-- Base witness: `k = 2` is on floor `A₁` (since `forwardK 2 = 0`). -/
+/-- Base witness: `k = 2` is on floor `A₁` (since `Phi 2 = 0`). -/
 theorem reachesZero_two : ReachesZero 2 := by
-  have hL1 : forwardSteps 2 = 1 ∧ forwardK 2 = 0 :=
+  have hL1 : PhiSteps 2 = 1 ∧ Phi 2 = 0 :=
     (L1_reverse_complete 0 2).mpr ⟨3, by decide⟩
-  exact ⟨1, InFloor.step InFloor.zero ⟨by omega, hL1.2⟩⟩
+  exact ⟨1, InGen.step InGen.zero ⟨by omega, hL1.2⟩⟩
 
 /-! ### 3. The 26 Expanding Primitive `k`-CC Reverse Maps (`m ∈ {1, 2}`, `a ≤ 15`) -/
 
@@ -433,8 +433,8 @@ theorem primMap_sound {f : PrimMap} (hf : f ∈ primMaps) {k : Nat}
     (hk1 : 1 ≤ k) (hdom : k % (3 ^ f.m) = f.domR) :
     3 ^ f.m * evalMap f k = 2 ^ f.a * k + f.h ∧
     1 ≤ evalMap f k ∧
-    forwardSteps (evalMap f k) = f.m ∧
-    forwardK (evalMap f k) = k := by
+    PhiSteps (evalMap f k) = f.m ∧
+    Phi (evalMap f k) = k := by
   have hval : primMapValidB f = true := List.all_eq_true.mp primMaps_all_valid f hf
   unfold primMapValidB at hval
   simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at hval
@@ -464,7 +464,7 @@ theorem primMap_sound {f : PrimMap} (hf : f ∈ primMaps) {k : Nat}
       rw [hm1] at hmul
       have : 2 ^ f.a * k ≥ 4 := Nat.le_trans h2a (Nat.le_mul_of_pos_right _ hk1)
       omega
-    have hrev : forwardSteps (evalMap f k) = 1 ∧ forwardK (evalMap f k) = k := by
+    have hrev : PhiSteps (evalMap f k) = 1 ∧ Phi (evalMap f k) = k := by
       apply (L1_reverse_complete k (evalMap f k)).mpr
       refine ⟨f.param1, ?_⟩
       rw [hm1, ha, hh] at hmul
@@ -486,7 +486,7 @@ theorem primMap_sound {f : PrimMap} (hf : f ∈ primMaps) {k : Nat}
       rw [hm2] at hmul
       have : 2 ^ f.a * k ≥ 16 := Nat.le_trans h2a (Nat.le_mul_of_pos_right _ hk1)
       omega
-    have hrev : forwardSteps (evalMap f k) = 2 ∧ forwardK (evalMap f k) = k := by
+    have hrev : PhiSteps (evalMap f k) = 2 ∧ Phi (evalMap f k) = k := by
       apply (Ln_reverse_complete (n := 2) (by omega) k (evalMap f k)).mpr
       refine ⟨f.param1, f.param2, hd, ?_⟩
       have h2pow : 2 ^ f.a = 2 ^ (2 + 1 + f.param2) * 4 ^ f.param1 := by
@@ -684,7 +684,7 @@ theorem weighted_disjoint_step (N : Nat) (Mof : PrimMap → Nat)
     rcases activePairs_mem.mp hp_mem with ⟨_, hf, hdom⟩
     have hs := primMap_sound hf hk1 (primMap_dom_of_mod9 hf hkr hdom)
     subst heq
-    exact ⟨⟨i + 1, InFloor.step hi ⟨hs.2.1, hs.2.2.2⟩⟩, primMap_minWeight_le hf hk1 hkr hdom⟩
+    exact ⟨⟨i + 1, InGen.step hi ⟨hs.2.1, hs.2.2.2⟩⟩, primMap_minWeight_le hf hk1 hkr hdom⟩
   exact Nat.le_trans hinj_sum (weightedCount_ge_disjoint_sum items hdisj_items hdom_items N)
 
 /-! ### 6. Geometric Grid `grid j = ⌊64 * (17/16)^(2j)⌋` & Pure-`Nat` Telescoping Sum -/

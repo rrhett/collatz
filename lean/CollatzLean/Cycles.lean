@@ -470,9 +470,9 @@ def Conj20 : Prop :=
     f.domRes = f.codRes → (g.compose f).domRes = (g.compose f).codRes →
     IsPureFourThirds g)
 
-/-- No non-trivial cycles in `k`-CC: no `k > 0` is periodic under `forwardK`. -/
+/-- No non-trivial cycles in `k`-CC: no `k > 0` is periodic under `Phi`. -/
 def NoNonTrivialCycles : Prop :=
-  ∀ k t : Nat, k > 0 → t ≥ 1 → iter forwardK t k ≠ k
+  ∀ k t : Nat, k > 0 → t ≥ 1 → iter Phi t k ≠ k
 
 /-- No non-trivial cycles in the odd Collatz map: no odd `x > 1` is periodic under `collatzOdd`. -/
 def NoNonTrivialOddCollatzCycles : Prop :=
@@ -521,20 +521,20 @@ theorem achievable_eval_pos_of_pos {f : ReverseMap} (hf : Achievable f)
     · have hzero : (higherReverseMap n t d).eval k = 0 := by omega
       rw [hzero, Int.mul_zero] at hmul
       -- `0 = 2^(n-1+d) * 4^t * (4k + 1) - 3^(n-2) * (4^t + 2)` contradicts `3^(n-2)*(4^t+2)` odd/even or `> 0`:
-      -- In fact `k = k.toNat`, and `Ln_reverse_complete` would give `forwardSteps 0 = n ≥ 2`,
-      -- contradicting `forwardSteps 0 = 1`!
+      -- In fact `k = k.toNat`, and `Ln_reverse_complete` would give `PhiSteps 0 = n ≥ 2`,
+      -- contradicting `PhiSteps 0 = 1`!
       have hkn : (k.toNat : Int) = k := Int.toNat_of_nonneg (by omega)
       rw [← hkn] at hmul
       have hlin : ((3 ^ n : Nat) : Int) * (0 : Nat) =
           ((2 ^ (n + 1 + d) * 4 ^ t : Nat) : Int) * (k.toNat : Int) +
           (((2 ^ (n - 1 + d) * 4 ^ t : Nat) : Int) - ((3 ^ (n - 2) * (4 ^ t + 2) : Nat) : Int)) := by
         simpa using hmul
-      have hsteps : forwardSteps 0 = n := ((Ln_reverse_complete hn k.toNat 0).mpr ⟨t, d, hd, hlin⟩).1
-      have hsteps0 : forwardSteps 0 = 1 := by
+      have hsteps : PhiSteps 0 = n := ((Ln_reverse_complete hn k.toNat 0).mpr ⟨t, d, hd, hlin⟩).1
+      have hsteps0 : PhiSteps 0 = 1 := by
         have h1 : InLayer 1 0 1 := ⟨0, by decide⟩
         have hhit : InLayer 1 0 (iter collatzOdd 1 1) := by
           rw [iter_succ, iter_zero, collatzOdd_one]; exact h1
-        exact (forwardK_unique h1 (by omega) hhit (by intro m hm0 hm1; omega)).1.symm
+        exact (Phi_unique h1 (by omega) hhit (by intro m hm0 hm1; omega)).1.symm
       omega
   | comp hf2 hf1 ih2 ih1 =>
     rw [ReverseMap.compose_eval hdom]
@@ -571,12 +571,12 @@ theorem achievable_h_zero_iff_pure {f : ReverseMap} (hf : Achievable f) :
           (((2 ^ (n - 1 + d) * 4 ^ t : Nat) : Int) - ((3 ^ (n - 2) * (4 ^ t + 2) : Nat) : Int)) := by
         have h0 : ((2 ^ (n - 1 + d) * 4 ^ t : Nat) : Int) - ((3 ^ (n - 2) * (4 ^ t + 2) : Nat) : Int) = 0 := hh0
         rw [h0]; simp
-      have hsteps : forwardSteps 0 = n := ((Ln_reverse_complete hn 0 0).mpr ⟨t, d, hd, hlin⟩).1
-      have hsteps0 : forwardSteps 0 = 1 := by
+      have hsteps : PhiSteps 0 = n := ((Ln_reverse_complete hn 0 0).mpr ⟨t, d, hd, hlin⟩).1
+      have hsteps0 : PhiSteps 0 = 1 := by
         have h1 : InLayer 1 0 1 := ⟨0, by decide⟩
         have hhit : InLayer 1 0 (iter collatzOdd 1 1) := by
           rw [iter_succ, iter_zero, collatzOdd_one]; exact h1
-        exact (forwardK_unique h1 (by omega) hhit (by intro m hm0 hm1; omega)).1.symm
+        exact (Phi_unique h1 (by omega) hhit (by intro m hm0 hm1; omega)).1.symm
       omega
     | @comp f2 f1 hf2 hf1 ih2 ih1 =>
       have hdom0 : (f2.compose f1).InDomain 0 := by
@@ -604,10 +604,10 @@ theorem achievable_h_zero_iff_pure {f : ReverseMap} (hf : Achievable f) :
   · rintro ⟨hh0, _, _⟩
     exact hh0
 
-/-- Soundness of `Achievable`: every achievable map realizes a finite `forwardK` path. -/
-theorem achievable_eval_forwardK {f : ReverseMap} (hf : Achievable f)
+/-- Soundness of `Achievable`: every achievable map realizes a finite `Phi` path. -/
+theorem achievable_eval_Phi {f : ReverseMap} (hf : Achievable f)
     {k : Nat} (hdom : f.InDomain (k : Int)) :
-    ∃ r ≥ 1, iter forwardK r (f.eval (k : Int)).toNat = k := by
+    ∃ r ≥ 1, iter Phi r (f.eval (k : Int)).toNat = k := by
   induction hf generalizing k with
   | primL1 j =>
     have hnn : 0 ≤ (L1ReverseMap j).eval (k : Int) :=
@@ -650,48 +650,48 @@ theorem achievable_eval_forwardK {f : ReverseMap} (hf : Achievable f)
     refine ⟨r2 + r1, by omega, ?_⟩
     rw [ReverseMap.compose_eval hdom, ← hk1_eq, iter_add, hiter2, hiter1]
 
-/-- Completeness of `Achievable`: every `r`-step `forwardK` path (`r ≥ 1`) is realized by
+/-- Completeness of `Achievable`: every `r`-step `Phi` path (`r ≥ 1`) is realized by
     some achievable composition. -/
-theorem forwardK_iter_achievable (r : Nat) (hr : r ≥ 1) :
+theorem Phi_iter_achievable (r : Nat) (hr : r ≥ 1) :
     ∀ k' : Nat, ∃ f : ReverseMap, Achievable f ∧
-      f.InDomain ((iter forwardK r k' : Nat) : Int) ∧
-      f.eval ((iter forwardK r k' : Nat) : Int) = (k' : Int) := by
+      f.InDomain ((iter Phi r k' : Nat) : Int) ∧
+      f.eval ((iter Phi r k' : Nat) : Int) = (k' : Int) := by
   induction r with
   | zero => omega
   | succ r ih =>
     intro k'
-    -- First build a 1-step primitive `p` realizing `forwardK k' ↦ k'`.
+    -- First build a 1-step primitive `p` realizing `Phi k' ↦ k'`.
     have hstep1 : ∃ p : ReverseMap, Achievable p ∧
-        p.InDomain ((forwardK k' : Nat) : Int) ∧ p.eval ((forwardK k' : Nat) : Int) = (k' : Int) := by
-      have hs := forwardSteps_pos k'
-      by_cases hs1 : forwardSteps k' = 1
-      · rcases (L1_reverse_complete (forwardK k') k').mp ⟨hs1, rfl⟩ with ⟨j, hj⟩
+        p.InDomain ((Phi k' : Nat) : Int) ∧ p.eval ((Phi k' : Nat) : Int) = (k' : Int) := by
+      have hs := PhiSteps_pos k'
+      by_cases hs1 : PhiSteps k' = 1
+      · rcases (L1_reverse_complete (Phi k') k').mp ⟨hs1, rfl⟩ with ⟨j, hj⟩
         refine ⟨L1ReverseMap j, Achievable.primL1 j, ?_, ?_⟩
         · unfold ReverseMap.InDomain L1ReverseMap; dsimp only
           refine ⟨(k' : Int), ?_⟩
           have := congrArg (fun x : Nat => (x : Int)) hj
           simpa [Int.natCast_add, Int.natCast_mul] using this.symm
         · unfold ReverseMap.eval L1ReverseMap; dsimp only
-          have hcast : ((2 ^ (j + 2) : Nat) : Int) * ((forwardK k' : Nat) : Int) + (aL1 j : Int) =
+          have hcast : ((2 ^ (j + 2) : Nat) : Int) * ((Phi k' : Nat) : Int) + (aL1 j : Int) =
               3 * (k' : Int) := by
             have := congrArg (fun x : Nat => (x : Int)) hj
             simpa [Int.natCast_add, Int.natCast_mul] using this.symm
           simp only [Nat.pow_one]
           rw [hcast]
           exact Int.mul_ediv_cancel_left (k' : Int) (by decide)
-      · have hs2 : forwardSteps k' ≥ 2 := by omega
-        rcases (Ln_reverse_complete hs2 (forwardK k') k').mp ⟨rfl, rfl⟩ with ⟨t, d, hd, hlin⟩
-        have hpow2 : 2 ^ (forwardSteps k' + 1 + d + 2 * t) =
-            2 ^ (forwardSteps k' + 1 + d) * 4 ^ t := by
+      · have hs2 : PhiSteps k' ≥ 2 := by omega
+        rcases (Ln_reverse_complete hs2 (Phi k') k').mp ⟨rfl, rfl⟩ with ⟨t, d, hd, hlin⟩
+        have hpow2 : 2 ^ (PhiSteps k' + 1 + d + 2 * t) =
+            2 ^ (PhiSteps k' + 1 + d) * 4 ^ t := by
           rw [Nat.pow_add, two_pow_two_mul_aux]
-        refine ⟨higherReverseMap (forwardSteps k') t d, Achievable.primLn hs2 hd, ?_, ?_⟩
+        refine ⟨higherReverseMap (PhiSteps k') t d, Achievable.primLn hs2 hd, ?_, ?_⟩
         · unfold ReverseMap.InDomain higherReverseMap; dsimp only
           rw [hpow2]
           exact ⟨(k' : Int), hlin.symm⟩
         · unfold ReverseMap.eval higherReverseMap; dsimp only
           rw [hpow2, ← hlin]
-          have hpos : ((3 ^ forwardSteps k' : Nat) : Int) ≠ 0 := by
-            have : 0 < 3 ^ forwardSteps k' := Nat.pow_pos (by decide : 0 < 3)
+          have hpos : ((3 ^ PhiSteps k' : Nat) : Int) ≠ 0 := by
+            have : 0 < 3 ^ PhiSteps k' := Nat.pow_pos (by decide : 0 < 3)
             omega
           exact Int.mul_ediv_cancel_left _ hpos
     cases r with
@@ -699,11 +699,11 @@ theorem forwardK_iter_achievable (r : Nat) (hr : r ≥ 1) :
       simpa [iter] using hstep1
     | succ r =>
       rcases hstep1 with ⟨p, hp, hp_dom, hp_ev⟩
-      rcases ih (by omega) (forwardK k') with ⟨f, hf, hf_dom, hf_ev⟩
+      rcases ih (by omega) (Phi k') with ⟨f, hf, hf_dom, hf_ev⟩
       refine ⟨p.compose f, Achievable.comp hp hf, ?_, ?_⟩
       · rw [iter_succ, ReverseMap.compose_inDomain_iff]
         exact ⟨hf_dom, by rw [hf_ev]; exact hp_dom⟩
-      · have hdom : (p.compose f).InDomain ((iter forwardK (r + 1 + 1) k' : Nat) : Int) := by
+      · have hdom : (p.compose f).InDomain ((iter Phi (r + 1 + 1) k' : Nat) : Int) := by
           rw [iter_succ, ReverseMap.compose_inDomain_iff]
           exact ⟨hf_dom, by rw [hf_ev]; exact hp_dom⟩
         rw [ReverseMap.compose_eval hdom, iter_succ, hf_ev, hp_ev]
@@ -755,13 +755,13 @@ private theorem pow_gt_self_three (n : Nat) : n < 3 ^ n := by
   | succ n ih => rw [Nat.pow_succ]; omega
 
 /-- **Conjecture 19 ↔ No Non-Trivial `k`-CC Cycles**:
-    Only `(4k/3)^t` achieves `domRes = codRes` if and only if `forwardK` has no
+    Only `(4k/3)^t` achieves `domRes = codRes` if and only if `Phi` has no
     non-trivial cycles (`k > 0`). -/
 theorem conj19_iff_no_nontrivial_cycles :
     Conj19 ↔ NoNonTrivialCycles := by
   constructor
   · intro h19 k t hk ht hcyc
-    rcases forwardK_iter_achievable t ht k with ⟨f, hf, hdom, hev⟩
+    rcases Phi_iter_achievable t ht k with ⟨f, hf, hdom, hev⟩
     rw [hcyc] at hdom hev
     -- Amplify `f` to `F = selfComp f k` so `k < min(2^F.a, 3^F.m)`.
     let F := selfComp f k
@@ -827,7 +827,7 @@ theorem conj19_iff_no_nontrivial_cycles :
     let k : Nat := f.domRes.toNat
     have hk_eq : (k : Int) = f.domRes := Int.toNat_of_nonneg hr_nn
     have hdom : f.InDomain (k : Int) := by rw [hk_eq]; exact ReverseMap.domRes_inDomain f
-    rcases achievable_eval_forwardK hf hdom with ⟨r, hr, hiter⟩
+    rcases achievable_eval_Phi hf hdom with ⟨r, hr, hiter⟩
     have hev_k : (f.eval (k : Int)).toNat = k := by
       rw [hk_eq, hev]
     rw [hev_k] at hiter
@@ -924,7 +924,7 @@ theorem conj19_iff_conj20 : Conj19 ↔ Conj20 := by
     exact h20.2 f f hf hf heq (hdomRes.trans hcodRes.symm)
 
 /-- **No Non-Trivial `k`-CC Cycles ↔ No Non-Trivial Odd Collatz Cycles**:
-    A non-trivial cycle in `forwardK` exists if and only if a non-trivial cycle in `collatzOdd` exists. -/
+    A non-trivial cycle in `Phi` exists if and only if a non-trivial cycle in `collatzOdd` exists. -/
 theorem no_nontrivial_cycles_iff_odd_collatz :
     NoNonTrivialCycles ↔ NoNonTrivialOddCollatzCycles := by
   constructor
@@ -966,49 +966,49 @@ theorem no_nontrivial_cycles_iff_odd_collatz :
             _    = 1 := h1_fix _
         omega
       · omega
-    -- Now walk `y` forward in `forwardSteps` chunks until `t` is exhausted, giving `iter forwardK r k = k`!
+    -- Now walk `y` forward in `PhiSteps` chunks until `t` is exhausted, giving `iter Phi r k = k`!
     have hwalk : ∀ s : Nat, ∀ k1 z, InLayer 1 k1 z →
         ∀ k2, InLayer 1 k2 (iter collatzOdd s z) →
-        s ≥ 1 → ∃ r ≥ 1, iter forwardK r k1 = k2 := by
+        s ≥ 1 → ∃ r ≥ 1, iter Phi r k1 = k2 := by
       intro s
       induction s using Nat.strongRecOn with
       | ind s ih =>
         intro k1 z hz k2 hhit hs
-        have hstep_le : forwardSteps k1 ≤ s := by
-          cases Nat.lt_or_ge s (forwardSteps k1) with
-          | inl hlt => exact absurd hhit (forwardK_first_L1 hz hs hlt k2)
+        have hstep_le : PhiSteps k1 ≤ s := by
+          cases Nat.lt_or_ge s (PhiSteps k1) with
+          | inl hlt => exact absurd hhit (Phi_first_L1 hz hs hlt k2)
           | inr hge => exact hge
-        have hnext_L1 : InLayer 1 (forwardK k1) (iter collatzOdd (forwardSteps k1) z) :=
-          forwardK_hits_L1 hz
+        have hnext_L1 : InLayer 1 (Phi k1) (iter collatzOdd (PhiSteps k1) z) :=
+          Phi_hits_L1 hz
         cases Nat.eq_or_lt_of_le hstep_le with
         | inl heq =>
           rw [← heq] at hhit
           have hk_eq := (inLayer_unique (by omega) (by omega) hnext_L1 hhit).2
           exact ⟨1, by omega, by simpa [iter] using hk_eq⟩
         | inr hlt =>
-          have hrem : iter collatzOdd (s - forwardSteps k1) (iter collatzOdd (forwardSteps k1) z) =
+          have hrem : iter collatzOdd (s - PhiSteps k1) (iter collatzOdd (PhiSteps k1) z) =
               iter collatzOdd s z := by
             rw [← iter_add]; congr 1; omega
           rw [← hrem] at hhit
-          have hfs_pos : forwardSteps k1 ≥ 1 := forwardSteps_pos k1
-          rcases ih (s - forwardSteps k1) (by omega) (forwardK k1) _ hnext_L1 k2 hhit (by omega) with ⟨r, hr, hiter⟩
+          have hfs_pos : PhiSteps k1 ≥ 1 := PhiSteps_pos k1
+          rcases ih (s - PhiSteps k1) (by omega) (Phi k1) _ hnext_L1 k2 hhit (by omega) with ⟨r, hr, hiter⟩
           exact ⟨r + 1, by omega, by rw [iter_succ]; exact hiter⟩
     have hy_hit : InLayer 1 k (iter collatzOdd t y) := by rw [hy_cyc]; exact hy_L1
     rcases hwalk t k y hy_L1 k hy_hit ht with ⟨r, hr, hiter⟩
     exact hnocyc k r hk_pos hr hiter
   · intro hnocyc_odd k t hk ht hcyc
-    -- Every `r`-step `forwardK` walk lifts to a `collatzOdd` walk from `L₁(k)` to `L₁(iter forwardK r k)`.
+    -- Every `r`-step `Phi` walk lifts to a `collatzOdd` walk from `L₁(k)` to `L₁(iter Phi r k)`.
     have hlift : ∀ r : Nat, ∀ k1 z, InLayer 1 k1 z →
-        ∃ s : Nat, s ≥ r ∧ InLayer 1 (iter forwardK r k1) (iter collatzOdd s z) := by
+        ∃ s : Nat, s ≥ r ∧ InLayer 1 (iter Phi r k1) (iter collatzOdd s z) := by
       intro r
       induction r with
       | zero => intro k1 z hz; exact ⟨0, by omega, by simpa [iter] using hz⟩
       | succ r ih =>
         intro k1 z hz
-        have h1 := forwardK_hits_L1 hz
-        have hs1 := forwardSteps_pos k1
-        rcases ih (forwardK k1) _ h1 with ⟨s2, hs2, hhit2⟩
-        refine ⟨forwardSteps k1 + s2, by omega, ?_⟩
+        have h1 := Phi_hits_L1 hz
+        have hs1 := PhiSteps_pos k1
+        rcases ih (Phi k1) _ h1 with ⟨s2, hs2, hhit2⟩
+        refine ⟨PhiSteps k1 + s2, by omega, ?_⟩
         rw [iter_add collatzOdd]
         exact hhit2
     have hprin : InLayer 1 k (layerPrincipal 1 k) := ⟨0, rfl⟩
@@ -1043,44 +1043,44 @@ theorem no_nontrivial_cycles_iff_odd_collatz :
       dsimp [x]; rw [iter_succ, iter_succ, iter_zero]; exact collatzOdd_odd _
     have hx_gt1 : x > 1 := by
       by_cases h1 : x = 1
-      · -- `iter collatzOdd 2 (layerPrincipal 1 k) = 1 ∈ L₁(0)` implies `iter forwardK 2 k = 0`,
-        -- contradicting `iter forwardK t k = k > 0`!
+      · -- `iter collatzOdd 2 (layerPrincipal 1 k) = 1 ∈ L₁(0)` implies `iter Phi 2 k = 0`,
+        -- contradicting `iter Phi t k = k > 0`!
         have h1_L1 : InLayer 1 0 1 := ⟨0, by decide⟩
         have hhit2 : InLayer 1 0 (iter collatzOdd 2 (layerPrincipal 1 k)) := by
           dsimp [x] at h1; rw [h1]; exact h1_L1
-        have hfs_le : forwardSteps k ≤ 2 := by
-          cases Nat.lt_or_ge 2 (forwardSteps k) with
-          | inl hlt => exact absurd hhit2 (forwardK_first_L1 hprin (by omega) hlt 0)
+        have hfs_le : PhiSteps k ≤ 2 := by
+          cases Nat.lt_or_ge 2 (PhiSteps k) with
+          | inl hlt => exact absurd hhit2 (Phi_first_L1 hprin (by omega) hlt 0)
           | inr hle => exact hle
-        have hfs_pos : forwardSteps k ≥ 1 := forwardSteps_pos k
-        have hfk2 : iter forwardK 2 k = 0 := by
-          by_cases hfs2 : forwardSteps k = 2
-          · have h2 := forwardK_hits_L1 hprin
+        have hfs_pos : PhiSteps k ≥ 1 := PhiSteps_pos k
+        have hfk2 : iter Phi 2 k = 0 := by
+          by_cases hfs2 : PhiSteps k = 2
+          · have h2 := Phi_hits_L1 hprin
             rw [hfs2] at h2
-            have hfk0 : forwardK k = 0 := (inLayer_unique (by omega) (by omega) h2 hhit2).2
-            rw [iter_succ, hfk0, iter_succ, iter_zero, forwardK_zero]
-          · have hfs1 : forwardSteps k = 1 := by omega
-            have h1step := forwardK_hits_L1 hprin
+            have hfk0 : Phi k = 0 := (inLayer_unique (by omega) (by omega) h2 hhit2).2
+            rw [iter_succ, hfk0, iter_succ, iter_zero, Phi_zero]
+          · have hfs1 : PhiSteps k = 1 := by omega
+            have h1step := Phi_hits_L1 hprin
             rw [hfs1] at h1step
             have hnext_hit : InLayer 1 0 (iter collatzOdd 1 (iter collatzOdd 1 (layerPrincipal 1 k))) := by
               rw [← iter_add]; exact hhit2
-            have hfk_next := (forwardK_unique h1step (by omega) hnext_hit (by intro m hm0 hm1; omega)).2
+            have hfk_next := (Phi_unique h1step (by omega) hnext_hit (by intro m hm0 hm1; omega)).2
             rw [iter_succ, iter_succ, iter_zero, ← hfk_next]
-        have hmul_k : ∀ m, iter forwardK (m * t) k = k := by
+        have hmul_k : ∀ m, iter Phi (m * t) k = k := by
           intro m; induction m with
           | zero => simp [iter]
           | succ m ih =>
             have : (m + 1) * t = t + m * t := by rw [Nat.add_mul, Nat.one_mul, Nat.add_comm]
             rw [this, iter_add, hcyc, ih]
-        have h0_fix : ∀ u, iter forwardK u 0 = 0 := by
+        have h0_fix : ∀ u, iter Phi u 0 = 0 := by
           intro u; induction u with
           | zero => rfl
-          | succ u ih => rw [iter_succ, forwardK_zero, ih]
+          | succ u ih => rw [iter_succ, Phi_zero, ih]
         have hk0 : k = 0 := by
-          calc k = iter forwardK (2 * t) k := (hmul_k 2).symm
-            _    = iter forwardK (2 + (2 * t - 2)) k := by congr 1; omega
-            _    = iter forwardK (2 * t - 2) (iter forwardK 2 k) := iter_add _ _ _ _
-            _    = iter forwardK (2 * t - 2) 0 := by rw [hfk2]
+          calc k = iter Phi (2 * t) k := (hmul_k 2).symm
+            _    = iter Phi (2 + (2 * t - 2)) k := by congr 1; omega
+            _    = iter Phi (2 * t - 2) (iter Phi 2 k) := iter_add _ _ _ _
+            _    = iter Phi (2 * t - 2) 0 := by rw [hfk2]
             _    = 0 := h0_fix _
         omega
       · omega
@@ -1090,24 +1090,24 @@ theorem no_nontrivial_cycles_iff_odd_collatz :
 theorem collatz_implies_no_nontrivial_cycles (hCC : CollatzConjecture) :
     NoNonTrivialCycles := by
   intro k t hk ht hcyc
-  rcases collatz_iff_floors_span.mp hCC k with ⟨i, hi⟩
-  have h0 : iter forwardK i k = 0 := inFloor_iter_eq_zero hi
-  have hmul : ∀ m, iter forwardK (m * t) k = k := by
+  rcases collatz_iff_gens_span.mp hCC k with ⟨i, hi⟩
+  have h0 : iter Phi i k = 0 := inGen_iter_eq_zero hi
+  have hmul : ∀ m, iter Phi (m * t) k = k := by
     intro m; induction m with
     | zero => simp [iter]
     | succ m ih =>
       have : (m + 1) * t = t + m * t := by rw [Nat.add_mul, Nat.one_mul, Nat.add_comm]
       rw [this, iter_add, hcyc, ih]
-  have h0_fix : ∀ s, iter forwardK s 0 = 0 := by
+  have h0_fix : ∀ s, iter Phi s 0 = 0 := by
     intro s; induction s with
     | zero => rfl
-    | succ s ih => rw [iter_succ, forwardK_zero, ih]
+    | succ s ih => rw [iter_succ, Phi_zero, ih]
   have hi_le : i ≤ i * t := Nat.le_mul_of_pos_right i ht
   have hk0 : k = 0 := by
-    calc k = iter forwardK (i * t) k := (hmul i).symm
-      _    = iter forwardK (i + (i * t - i)) k := by congr 1; omega
-      _    = iter forwardK (i * t - i) (iter forwardK i k) := iter_add _ _ _ _
-      _    = iter forwardK (i * t - i) 0 := by rw [h0]
+    calc k = iter Phi (i * t) k := (hmul i).symm
+      _    = iter Phi (i + (i * t - i)) k := by congr 1; omega
+      _    = iter Phi (i * t - i) (iter Phi i k) := iter_add _ _ _ _
+      _    = iter Phi (i * t - i) 0 := by rw [h0]
       _    = 0 := h0_fix _
   omega
 

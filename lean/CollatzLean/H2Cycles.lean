@@ -129,12 +129,12 @@ theorem odd_le_158_reaches_one {x : Nat} (hodd : x % 2 = 1) (hle : x ≤ 158) :
   rw [hx]
   exact checkCollatzOddUpTo_sound checkCollatzOddUpTo_79 (by omega)
 
-/-- If `z ∈ L₁(k₁)` reaches `L₁(k₂)` in `s` odd Collatz steps, then `iter forwardK r k₁ = k₂`
+/-- If `z ∈ L₁(k₁)` reaches `L₁(k₂)` in `s` odd Collatz steps, then `iter Phi r k₁ = k₂`
     for some `r`. -/
-theorem L1_hit_implies_forwardK_iter :
+theorem L1_hit_implies_Phi_iter :
     ∀ s : Nat, ∀ k1 k2 z : Nat,
       InLayer 1 k1 z → InLayer 1 k2 (iter collatzOdd s z) →
-      ∃ r : Nat, iter forwardK r k1 = k2 := by
+      ∃ r : Nat, iter Phi r k1 = k2 := by
   intro s
   induction s using Nat.strongRecOn with
   | ind s ih =>
@@ -144,30 +144,30 @@ theorem L1_hit_implies_forwardK_iter :
       simp only [iter] at hhit
       have hk := (inLayer_unique (by omega) (by omega) hz1 hhit).2
       exact ⟨0, hk⟩
-    · have hnext := forwardK_hits_L1 hz1
-      have hpos := forwardSteps_pos k1
-      rcases Nat.lt_or_ge s (forwardSteps k1) with hlt | hge
-      · exact absurd hhit (forwardK_first_L1 hz1 (by omega) hlt k2)
-      · have hrem : iter collatzOdd (s - forwardSteps k1)
-            (iter collatzOdd (forwardSteps k1) z) = iter collatzOdd s z := by
+    · have hnext := Phi_hits_L1 hz1
+      have hpos := PhiSteps_pos k1
+      rcases Nat.lt_or_ge s (PhiSteps k1) with hlt | hge
+      · exact absurd hhit (Phi_first_L1 hz1 (by omega) hlt k2)
+      · have hrem : iter collatzOdd (s - PhiSteps k1)
+            (iter collatzOdd (PhiSteps k1) z) = iter collatzOdd s z := by
           rw [← iter_add, Nat.add_comm, Nat.sub_add_cancel hge]
-        have hhit' : InLayer 1 k2 (iter collatzOdd (s - forwardSteps k1)
-            (iter collatzOdd (forwardSteps k1) z)) := by
+        have hhit' : InLayer 1 k2 (iter collatzOdd (s - PhiSteps k1)
+            (iter collatzOdd (PhiSteps k1) z)) := by
           rw [hrem]; exact hhit
-        rcases ih (s - forwardSteps k1) (by omega) (forwardK k1) k2
-            (iter collatzOdd (forwardSteps k1) z) hnext hhit' with ⟨r, hr⟩
+        rcases ih (s - PhiSteps k1) (by omega) (Phi k1) k2
+            (iter collatzOdd (PhiSteps k1) z) hnext hhit' with ⟨r, hr⟩
         refine ⟨r + 1, ?_⟩
         rw [iter_succ]; exact hr
 
-/-- On any non-trivial `d`-floor cycle, every `forwardK` iterate is positive. -/
-theorem cycle_iter_pos {d k : Nat} (hd : d ≥ 1) (hk : k > 0) (hcyc : iter forwardK d k = k) :
-    ∀ r : Nat, iter forwardK r k > 0 := by
+/-- On any non-trivial `d`-floor cycle, every `Phi` iterate is positive. -/
+theorem cycle_iter_pos {d k : Nat} (hd : d ≥ 1) (hk : k > 0) (hcyc : iter Phi d k = k) :
+    ∀ r : Nat, iter Phi r k > 0 := by
   intro r
   exact (cycle_rotate_i hd hk hcyc r).1
 
 /-- No `k` on a non-trivial `d`-floor cycle can have `6*k + 1` or `collatzOdd (6*k + 1)`
     reach `1` under `collatzOdd`. -/
-theorem cycle_step_ge_159 {d k : Nat} (hd : d ≥ 1) (hk : k > 0) (hcyc : iter forwardK d k = k) :
+theorem cycle_step_ge_159 {d k : Nat} (hd : d ≥ 1) (hk : k > 0) (hcyc : iter Phi d k = k) :
     159 ≤ 6 * k + 1 ∧ 159 ≤ collatzOdd (6 * k + 1) := by
   have hprin_L1 : InLayer 1 k (layerPrincipal 1 k) := ⟨0, rfl⟩
   have h1_L1 : InLayer 1 0 1 := ⟨0, by decide⟩
@@ -183,7 +183,7 @@ theorem cycle_step_ge_159 {d k : Nat} (hd : d ≥ 1) (hk : k > 0) (hcyc : iter f
         rw [iter_succ, hcol1]; exact hu
       have hhit : InLayer 1 0 (iter collatzOdd (u + 1) (layerPrincipal 1 k)) := by
         rw [hu1]; exact h1_L1
-      rcases L1_hit_implies_forwardK_iter (u + 1) k 0 (layerPrincipal 1 k) hprin_L1 hhit with ⟨r, hr⟩
+      rcases L1_hit_implies_Phi_iter (u + 1) k 0 (layerPrincipal 1 k) hprin_L1 hhit with ⟨r, hr⟩
       have hpos := cycle_iter_pos hd hk hcyc r
       omega
     · exact hge
@@ -195,15 +195,15 @@ theorem cycle_step_ge_159 {d k : Nat} (hd : d ≥ 1) (hk : k > 0) (hcyc : iter f
         exact hu
       have hhit : InLayer 1 0 (iter collatzOdd (u + 2) (layerPrincipal 1 k)) := by
         rw [hu2]; exact h1_L1
-      rcases L1_hit_implies_forwardK_iter (u + 2) k 0 (layerPrincipal 1 k) hprin_L1 hhit with ⟨r, hr⟩
+      rcases L1_hit_implies_Phi_iter (u + 2) k 0 (layerPrincipal 1 k) hprin_L1 hhit with ⟨r, hr⟩
       have hpos := cycle_iter_pos hd hk hcyc r
       omega
     · exact hge
 
 /-- **Unconditional `OrbitOddLowerBound 159`** for every non-trivial `d`-floor cycle. -/
 theorem cycle_orbitOddLowerBound_159 {d k : Nat} (hd : d ≥ 1) (hk : k > 0)
-    (hcyc : iter forwardK d k = k) : OrbitOddLowerBound 159 d k := by
-  suffices h : ∀ r k', k' > 0 → iter forwardK d k' = k' → OrbitOddLowerBound 159 r k' from
+    (hcyc : iter Phi d k = k) : OrbitOddLowerBound 159 d k := by
+  suffices h : ∀ r k', k' > 0 → iter Phi d k' = k' → OrbitOddLowerBound 159 r k' from
     h d k hk hcyc
   intro r
   induction r with
@@ -212,9 +212,9 @@ theorem cycle_orbitOddLowerBound_159 {d k : Nat} (hd : d ≥ 1) (hk : k > 0)
     intro k' hk' hcyc'
     have hstep := cycle_step_ge_159 hd hk' hcyc'
     have hrot := cycle_rotate_i hd hk' hcyc' 1
-    have hk1 : forwardK k' > 0 := by simpa [iter] using hrot.1
-    have hcyc1 : iter forwardK d (forwardK k') = forwardK k' := by simpa [iter] using hrot.2.1
-    exact ⟨hstep.1, hstep.2, ih (forwardK k') hk1 hcyc1⟩
+    have hk1 : Phi k' > 0 := by simpa [iter] using hrot.1
+    have hcyc1 : iter Phi d (Phi k') = Phi k' := by simpa [iter] using hrot.2.1
+    exact ⟨hstep.1, hstep.2, ih (Phi k') hk1 hcyc1⟩
 
 /-! ### 2. Valley-Coupled Drop Bound (Theorem 39a) -/
 
@@ -228,11 +228,11 @@ theorem iter_f4_ge (t x : Nat) : iter f4 t x ≥ x := by
     have h2 : f4 x ≥ x := by unfold f4; omega
     omega
 
-/-- For any `k'` with `n = forwardSteps k' ≥ 2`, `3 * k' ≥ 2^(n - 1) - 1`. -/
-theorem Ln_three_mul_k_ge {k' : Nat} (hn2 : forwardSteps k' ≥ 2) :
-    3 * k' ≥ 2 ^ (forwardSteps k' - 1) - 1 := by
+/-- For any `k'` with `n = PhiSteps k' ≥ 2`, `3 * k' ≥ 2^(n - 1) - 1`. -/
+theorem Ln_three_mul_k_ge {k' : Nat} (hn2 : PhiSteps k' ≥ 2) :
+    3 * k' ≥ 2 ^ (PhiSteps k' - 1) - 1 := by
   have hspec := decodeLayer_spec (x := 6 * k' + 1) (by omega)
-  let n := forwardSteps k'
+  let n := PhiSteps k'
   change n ≥ 2 at hn2
   change 3 * k' ≥ 2 ^ (n - 1) - 1
   let k0 := (decodeLayer (6 * k' + 1)).2.1
@@ -264,22 +264,22 @@ theorem Ln_three_mul_k_ge {k' : Nat} (hn2 : forwardSteps k' ≥ 2) :
   omega
 
 /-- A chain of `L₁` steps (`cycleHigherCount r k = 0`) never increases `k`. -/
-theorem L1_chain_le : ∀ r k, cycleHigherCount r k = 0 → iter forwardK r k ≤ k := by
+theorem L1_chain_le : ∀ r k, cycleHigherCount r k = 0 → iter Phi r k ≤ k := by
   intro r
   induction r with
   | zero => intro k _; simp [iter]
   | succ r ih =>
     intro k h0
     simp only [cycleHigherCount] at h0
-    have hnot : ¬ (forwardSteps k ≥ 2) := by
+    have hnot : ¬ (PhiSteps k ≥ 2) := by
       intro hge; simp only [hge, ↓reduceIte] at h0; omega
-    have hs1 : forwardSteps k = 1 := by have := forwardSteps_pos k; omega
-    have hrest : cycleHigherCount r (forwardK k) = 0 := by
+    have hs1 : PhiSteps k = 1 := by have := PhiSteps_pos k; omega
+    have hrest : cycleHigherCount r (Phi k) = 0 := by
       simp only [hnot, ↓reduceIte, Nat.zero_add] at h0; exact h0
-    have hle1 : forwardK k ≤ k := by
-      have h := forwardK_one_step_L1_le hs1
+    have hle1 : Phi k ≤ k := by
+      have h := Phi_one_step_L1_le hs1
       omega
-    have hle2 := ih (forwardK k) hrest
+    have hle2 := ih (Phi k) hrest
     rw [iter_succ]
     omega
 
@@ -288,27 +288,27 @@ theorem L1_chain_le : ∀ r k, cycleHigherCount r k = 0 → iter forwardK r k �
     `N = n₁ + n₂`, and `2^N > 2^(n₁ + 1) + 3^n₁`, then the realizing primitive `p` satisfies
     `(2^N - 2^(n₁ + 1) - 3^n₁) * (2^p.a * k₀') < (2^N - 2^(n₁ + 1)) * (3^n₁ * k₀)`. -/
 theorem valley_coupled_Ln_step_bound {k0 k1 n2 : Nat}
-    (hn1 : forwardSteps k0 ≥ 2) (hn2 : n2 ≥ 2)
-    (hk1_le : k1 ≤ forwardK k0)
+    (hn1 : PhiSteps k0 ≥ 2) (hn2 : n2 ≥ 2)
+    (hk1_le : k1 ≤ Phi k0)
     (hk1_ge : 3 * k1 ≥ 2 ^ (n2 - 1) - 1)
-    (hD_pos : 2 ^ (forwardSteps k0 + n2) > 2 ^ (forwardSteps k0 + 1) + 3 ^ forwardSteps k0) :
+    (hD_pos : 2 ^ (PhiSteps k0 + n2) > 2 ^ (PhiSteps k0 + 1) + 3 ^ PhiSteps k0) :
     ∀ t d, d ≤ 1 →
-      ((3 ^ forwardSteps k0 : Nat) : Int) * (k0 : Int) =
-        ((2 ^ (forwardSteps k0 + 1 + d) * 4 ^ t : Nat) : Int) * ((forwardK k0 : Nat) : Int) +
-        (((2 ^ (forwardSteps k0 - 1 + d) * 4 ^ t : Nat) : Int) -
-          ((3 ^ (forwardSteps k0 - 2) * (4 ^ t + 2) : Nat) : Int)) →
-      (2 ^ (forwardSteps k0 + n2) - 2 ^ (forwardSteps k0 + 1) - 3 ^ forwardSteps k0) *
-        (2 ^ (forwardSteps k0 + 1 + d + 2 * t) * forwardK k0) <
-      (2 ^ (forwardSteps k0 + n2) - 2 ^ (forwardSteps k0 + 1)) *
-        (3 ^ forwardSteps k0 * k0) := by
+      ((3 ^ PhiSteps k0 : Nat) : Int) * (k0 : Int) =
+        ((2 ^ (PhiSteps k0 + 1 + d) * 4 ^ t : Nat) : Int) * ((Phi k0 : Nat) : Int) +
+        (((2 ^ (PhiSteps k0 - 1 + d) * 4 ^ t : Nat) : Int) -
+          ((3 ^ (PhiSteps k0 - 2) * (4 ^ t + 2) : Nat) : Int)) →
+      (2 ^ (PhiSteps k0 + n2) - 2 ^ (PhiSteps k0 + 1) - 3 ^ PhiSteps k0) *
+        (2 ^ (PhiSteps k0 + 1 + d + 2 * t) * Phi k0) <
+      (2 ^ (PhiSteps k0 + n2) - 2 ^ (PhiSteps k0 + 1)) *
+        (3 ^ PhiSteps k0 * k0) := by
   intro t d _ hlin
-  let n1 := forwardSteps k0
+  let n1 := PhiSteps k0
   let N := n1 + n2
   let D := 2 ^ N - 2 ^ (n1 + 1) - 3 ^ n1
   change n1 ≥ 2 at hn1
   change 2 ^ N > 2 ^ (n1 + 1) + 3 ^ n1 at hD_pos
   change ((3 ^ n1 : Nat) : Int) * (k0 : Int) =
-    ((2 ^ (n1 + 1 + d) * 4 ^ t : Nat) : Int) * ((forwardK k0 : Nat) : Int) +
+    ((2 ^ (n1 + 1 + d) * 4 ^ t : Nat) : Int) * ((Phi k0 : Nat) : Int) +
     (((2 ^ (n1 - 1 + d) * 4 ^ t : Nat) : Int) - ((3 ^ (n1 - 2) * (4 ^ t + 2) : Nat) : Int)) at hlin
   have h4t : 4 ^ t ≥ 1 := Nat.pow_pos (by decide : 0 < 4)
   have h2nd_pos : 0 < 2 ^ (n1 - 1 + d) * 4 ^ t :=
@@ -323,12 +323,12 @@ theorem valley_coupled_Ln_step_bound {k0 k1 n2 : Nat}
     have : n1 = 1 + (n1 - 1) := by omega
     conv => lhs; rw [this, Nat.pow_add]
   -- Step 1: 2^a * k0' < 3^n1 * k0 + 3^(n1 - 1) * 4^t
-  have hstep1 : 2 ^ (n1 + 1 + d + 2 * t) * forwardK k0 < 3 ^ n1 * k0 + 3 ^ (n1 - 1) * 4 ^ t := by
-    have hlt_raw : 2 ^ (n1 + 1 + d) * 4 ^ t * forwardK k0 <
+  have hstep1 : 2 ^ (n1 + 1 + d + 2 * t) * Phi k0 < 3 ^ n1 * k0 + 3 ^ (n1 - 1) * 4 ^ t := by
+    have hlt_raw : 2 ^ (n1 + 1 + d) * 4 ^ t * Phi k0 <
         3 ^ n1 * k0 + 3 ^ (n1 - 2) * (4 ^ t + 2) := by
-      have hI : ((2 ^ (n1 + 1 + d) * 4 ^ t * forwardK k0 : Nat) : Int) <
+      have hI : ((2 ^ (n1 + 1 + d) * 4 ^ t * Phi k0 : Nat) : Int) <
           ((3 ^ n1 * k0 + 3 ^ (n1 - 2) * (4 ^ t + 2) : Nat) : Int) := by
-        rw [Int.natCast_add, Int.natCast_mul (2 ^ (n1 + 1 + d) * 4 ^ t) (forwardK k0),
+        rw [Int.natCast_add, Int.natCast_mul (2 ^ (n1 + 1 + d) * 4 ^ t) (Phi k0),
             Int.natCast_mul (3 ^ n1) k0]
         omega
       exact Int.ofNat_lt.mp hI
@@ -340,7 +340,7 @@ theorem valley_coupled_Ln_step_bound {k0 k1 n2 : Nat}
       omega
     rw [h2a]; omega
   -- Step 2: 2^(n1 + 1) * 4^t * k1 ≤ 2^a * k0'
-  have hle_k1 : 2 ^ (n1 + 1) * 4 ^ t * k1 ≤ 2 ^ (n1 + 1 + d + 2 * t) * forwardK k0 := by
+  have hle_k1 : 2 ^ (n1 + 1) * 4 ^ t * k1 ≤ 2 ^ (n1 + 1 + d + 2 * t) * Phi k0 := by
     rw [h2a]
     have h2ge : 2 ^ (n1 + 1) ≤ 2 ^ (n1 + 1 + d) :=
       Nat.pow_le_pow_right (by decide : 0 < 2) (by omega)
@@ -360,7 +360,7 @@ theorem valley_coupled_Ln_step_bound {k0 k1 n2 : Nat}
   have hD4t : D * 4 ^ t < 3 ^ (n1 + 1) * k0 := by
     have hlt3 := Nat.mul_lt_mul_of_pos_left hstep1 (by decide : 0 < 3)
     have h3_lhs : (2 ^ N - 2 ^ (n1 + 1)) * 4 ^ t < 3 * (3 ^ n1 * k0 + 3 ^ (n1 - 1) * 4 ^ t) := by
-      have : 3 * (2 ^ (n1 + 1) * 4 ^ t * k1) ≤ 3 * (2 ^ (n1 + 1 + d + 2 * t) * forwardK k0) :=
+      have : 3 * (2 ^ (n1 + 1) * 4 ^ t * k1) ≤ 3 * (2 ^ (n1 + 1 + d + 2 * t) * Phi k0) :=
         Nat.mul_le_mul_left 3 hle_k1
       omega
     have e_rhs : 3 * (3 ^ n1 * k0 + 3 ^ (n1 - 1) * 4 ^ t) =
@@ -388,31 +388,31 @@ theorem valley_coupled_Ln_step_bound {k0 k1 n2 : Nat}
   have e_final : D * (3 ^ n1 * k0) + 3 ^ n1 * (3 ^ n1 * k0) =
       (2 ^ N - 2 ^ (n1 + 1)) * (3 ^ n1 * k0) := by
     rw [← Nat.add_mul, Nat.sub_add_cancel (by omega)]
-  change D * (2 ^ (n1 + 1 + d + 2 * t) * forwardK k0) < (2 ^ N - 2 ^ (n1 + 1)) * (3 ^ n1 * k0)
+  change D * (2 ^ (n1 + 1 + d + 2 * t) * Phi k0) < (2 ^ N - 2 ^ (n1 + 1)) * (3 ^ n1 * k0)
   omega
 
 /-! ### 3. Decomposing an `h = 2` Cycle into Two Higher-Layer Steps + Two `L₁` Chains -/
 
-/-- Split a cycle with `cycleHigherCount (d' + 1) k0 = 2` and `forwardSteps k0 ≥ 2`
+/-- Split a cycle with `cycleHigherCount (d' + 1) k0 = 2` and `PhiSteps k0 ≥ 2`
     at the second higher-layer step: returns `r1 < d'` such that steps `1 .. r1` are `L₁`,
     step `r1 + 1` is `L_{n2}` (`n2 ≥ 2`), and the remaining `r2 = d' - 1 - r1` steps are `L₁`. -/
 theorem split_second_higher : ∀ len k, cycleHigherCount len k = 1 →
     ∃ r1, r1 < len ∧
       cycleHigherCount r1 k = 0 ∧
-      forwardSteps (iter forwardK r1 k) ≥ 2 ∧
-      cycleHigherCount (len - 1 - r1) (iter forwardK (r1 + 1) k) = 0 := by
+      PhiSteps (iter Phi r1 k) ≥ 2 ∧
+      cycleHigherCount (len - 1 - r1) (iter Phi (r1 + 1) k) = 0 := by
   intro len
   induction len with
   | zero => intro k h; simp [cycleHigherCount] at h
   | succ len ih =>
     intro k h1
-    by_cases hge : forwardSteps k ≥ 2
+    by_cases hge : PhiSteps k ≥ 2
     · refine ⟨0, by omega, rfl, by simpa [iter] using hge, ?_⟩
       simp only [cycleHigherCount, hge, ↓reduceIte] at h1
       have : len + 1 - 1 - 0 = len := by omega
-      rw [this, iter_succ]; simpa [iter] using (show cycleHigherCount len (forwardK k) = 0 by omega)
+      rw [this, iter_succ]; simpa [iter] using (show cycleHigherCount len (Phi k) = 0 by omega)
     · simp only [cycleHigherCount, hge, ↓reduceIte, Nat.zero_add] at h1
-      rcases ih (forwardK k) h1 with ⟨r1, hr1, h0, hstep, hrest⟩
+      rcases ih (Phi k) h1 with ⟨r1, hr1, h0, hstep, hrest⟩
       refine ⟨r1 + 1, by omega, ?_, ?_, ?_⟩
       · simp only [cycleHigherCount, hge, ↓reduceIte, Nat.zero_add]; exact h0
       · rw [iter_succ]; exact hstep
@@ -422,33 +422,33 @@ theorem split_second_higher : ∀ len k, cycleHigherCount len k = 1 →
 /-- Clean `L₁` chain realization (splitting `r = 0` vs `r ≥ 1` cleanly). -/
 theorem L1_chain_realize_clean : ∀ r k, cycleHigherCount r k = 0 →
     ∃ a : Nat,
-      2 ^ a * iter forwardK r k ≤ 3 ^ r * k ∧
+      2 ^ a * iter Phi r k ≤ 3 ^ r * k ∧
       (r = 0 → a = 0) ∧
       (r ≥ 1 → ∃ F : ReverseMap, Achievable F ∧ F.a = a ∧ F.m = r ∧
-        F.InDomain ((iter forwardK r k : Nat) : Int) ∧
-        F.eval ((iter forwardK r k : Nat) : Int) = (k : Int)) := by
+        F.InDomain ((iter Phi r k : Nat) : Int) ∧
+        F.eval ((iter Phi r k : Nat) : Int) = (k : Int)) := by
   intro r
   induction r with
   | zero => intro k _; exact ⟨0, by simp [iter], fun _ => rfl, fun h => by omega⟩
   | succ r ih =>
     intro k h0
     simp only [cycleHigherCount] at h0
-    have hnot : ¬ (forwardSteps k ≥ 2) := by
+    have hnot : ¬ (PhiSteps k ≥ 2) := by
       intro hge; simp only [hge, ↓reduceIte] at h0; omega
-    have hs1 : forwardSteps k = 1 := by have := forwardSteps_pos k; omega
-    have hrest : cycleHigherCount r (forwardK k) = 0 := by
+    have hs1 : PhiSteps k = 1 := by have := PhiSteps_pos k; omega
+    have hrest : cycleHigherCount r (Phi k) = 0 := by
       simp only [hnot, ↓reduceIte, Nat.zero_add] at h0; exact h0
-    rcases (L1_reverse_complete (forwardK k) k).mp ⟨hs1, rfl⟩ with ⟨j, hj⟩
-    rcases ih (forwardK k) hrest with ⟨a, ha, ha0, hF_opt⟩
-    have hp_dom : (L1ReverseMap j).InDomain ((forwardK k : Nat) : Int) := by
+    rcases (L1_reverse_complete (Phi k) k).mp ⟨hs1, rfl⟩ with ⟨j, hj⟩
+    rcases ih (Phi k) hrest with ⟨a, ha, ha0, hF_opt⟩
+    have hp_dom : (L1ReverseMap j).InDomain ((Phi k : Nat) : Int) := by
       simp only [ReverseMap.InDomain, L1ReverseMap, Nat.pow_one]
       refine ⟨(k : Int), ?_⟩
       have hcast := congrArg (fun x : Nat => (x : Int)) hj
       simp only [Int.natCast_add, Int.natCast_mul] at hcast
       omega
-    have hp_ev : (L1ReverseMap j).eval ((forwardK k : Nat) : Int) = (k : Int) := by
+    have hp_ev : (L1ReverseMap j).eval ((Phi k : Nat) : Int) = (k : Int) := by
       simp only [ReverseMap.eval, L1ReverseMap, Nat.pow_one]
-      have hcast : ((2 ^ (j + 2) : Nat) : Int) * ((forwardK k : Nat) : Int) + (aL1 j : Int) =
+      have hcast : ((2 ^ (j + 2) : Nat) : Int) * ((Phi k : Nat) : Int) + (aL1 j : Int) =
           (3 : Int) * (k : Int) := by
         have h := congrArg (fun x : Nat => (x : Int)) hj
         simp only [Int.natCast_add, Int.natCast_mul] at h
@@ -457,13 +457,13 @@ theorem L1_chain_realize_clean : ∀ r k, cycleHigherCount r k = 0 →
       exact Int.mul_ediv_cancel_left (k : Int) (by decide)
     refine ⟨(j + 2) + a, ?_, fun h => by omega, ?_⟩
     · rw [Nat.pow_add, iter_succ]
-      have h1 : 2 ^ (j + 2) * forwardK k ≤ 3 * k := by omega
-      have h2 : 2 ^ (j + 2) * (2 ^ a * iter forwardK r (forwardK k)) ≤
-          2 ^ (j + 2) * (3 ^ r * forwardK k) := Nat.mul_le_mul_left _ ha
-      have h3 : 3 ^ r * (2 ^ (j + 2) * forwardK k) ≤ 3 ^ r * (3 * k) := Nat.mul_le_mul_left _ h1
-      have e1 : 2 ^ (j + 2) * 2 ^ a * iter forwardK r (forwardK k) =
-          2 ^ (j + 2) * (2 ^ a * iter forwardK r (forwardK k)) := by ac_rfl
-      have e2 : 2 ^ (j + 2) * (3 ^ r * forwardK k) = 3 ^ r * (2 ^ (j + 2) * forwardK k) := by ac_rfl
+      have h1 : 2 ^ (j + 2) * Phi k ≤ 3 * k := by omega
+      have h2 : 2 ^ (j + 2) * (2 ^ a * iter Phi r (Phi k)) ≤
+          2 ^ (j + 2) * (3 ^ r * Phi k) := Nat.mul_le_mul_left _ ha
+      have h3 : 3 ^ r * (2 ^ (j + 2) * Phi k) ≤ 3 ^ r * (3 * k) := Nat.mul_le_mul_left _ h1
+      have e1 : 2 ^ (j + 2) * 2 ^ a * iter Phi r (Phi k) =
+          2 ^ (j + 2) * (2 ^ a * iter Phi r (Phi k)) := by ac_rfl
+      have e2 : 2 ^ (j + 2) * (3 ^ r * Phi k) = 3 ^ r * (2 ^ (j + 2) * Phi k) := by ac_rfl
       have e3 : 3 ^ r * (3 * k) = 3 ^ (r + 1) * k := by rw [Nat.pow_succ]; ac_rfl
       omega
     · intro _
@@ -479,7 +479,7 @@ theorem L1_chain_realize_clean : ∀ r k, cycleHigherCount r k = 0 →
           by simp [ReverseMap.compose, L1ReverseMap, hFm], ?_, ?_⟩
         · rw [iter_succ, ReverseMap.compose_inDomain_iff]
           exact ⟨hFdom, by rw [hFev]; exact hp_dom⟩
-        · have hdom : ((L1ReverseMap j).compose F).InDomain ((iter forwardK (r' + 1 + 1) k : Nat) : Int) := by
+        · have hdom : ((L1ReverseMap j).compose F).InDomain ((iter Phi (r' + 1 + 1) k : Nat) : Int) := by
             rw [iter_succ, ReverseMap.compose_inDomain_iff]
             exact ⟨hFdom, by rw [hFev]; exact hp_dom⟩
           rw [ReverseMap.compose_eval hdom, iter_succ, hFev, hp_ev]
@@ -489,15 +489,15 @@ theorem L1_chain_realize_clean : ∀ r k, cycleHigherCount r k = 0 →
     extract a SINGLE `A : Nat` satisfying all five `h = 2` Diophantine inequalities. -/
 theorem h2_cycle_system_aligned {kA kB rA rB : Nat}
     (hkA : kA > 0) (hkB : kB > 0)
-    (hn1 : forwardSteps kA ≥ 2) (hn2 : forwardSteps kB ≥ 2)
-    (_hle : forwardSteps kA ≤ forwardSteps kB)
-    (hL1A : cycleHigherCount rA (forwardK kA) = 0)
-    (hL1B : cycleHigherCount rB (forwardK kB) = 0)
-    (hAB : iter forwardK rA (forwardK kA) = kB)
-    (hBA : iter forwardK rB (forwardK kB) = kA) :
+    (hn1 : PhiSteps kA ≥ 2) (hn2 : PhiSteps kB ≥ 2)
+    (_hle : PhiSteps kA ≤ PhiSteps kB)
+    (hL1A : cycleHigherCount rA (Phi kA) = 0)
+    (hL1B : cycleHigherCount rB (Phi kB) = 0)
+    (hAB : iter Phi rA (Phi kA) = kB)
+    (hBA : iter Phi rB (Phi kB) = kA) :
     ∃ A : Nat,
-      let n1 := forwardSteps kA
-      let n2 := forwardSteps kB
+      let n1 := PhiSteps kA
+      let n2 := PhiSteps kB
       let M := n1 + n2 + rA + rB
       3 ^ M < 2 ^ A ∧
       2 ^ ((3 ^ M).log2 + 1) * 159 ^ 2 < 3 ^ M * 161 ^ 2 ∧
@@ -506,16 +506,16 @@ theorem h2_cycle_system_aligned {kA kB rA rB : Nat}
       (2 ^ (n1 + n2) > 2 ^ (n1 + 1) + 3 ^ n1 →
         2 ^ A * (2 ^ (n1 + n2) - 2 ^ (n1 + 1) - 3 ^ n1) * (2 ^ (n2 - 1) - 1) <
           3 ^ M * (2 ^ (n1 + n2) - 2 ^ (n1 + 1)) * 2 ^ (n2 - 1)) := by
-  let n1 := forwardSteps kA
-  let n2 := forwardSteps kB
-  let kA' := forwardK kA
-  let kB' := forwardK kB
+  let n1 := PhiSteps kA
+  let n2 := PhiSteps kB
+  let kA' := Phi kA
+  let kB' := Phi kB
   let M := n1 + n2 + rA + rB
-  have hd_cyc : iter forwardK (rA + rB + 2) kA = kA := by
-    have h1 : iter forwardK (rA + rB + 2) kA =
-        iter forwardK rB (iter forwardK 1 (iter forwardK rA (iter forwardK 1 kA))) := by
-      rw [← iter_forwardK_add 1 rA kA, ← iter_forwardK_add (1 + rA) 1 kA,
-          ← iter_forwardK_add (1 + rA + 1) rB kA]
+  have hd_cyc : iter Phi (rA + rB + 2) kA = kA := by
+    have h1 : iter Phi (rA + rB + 2) kA =
+        iter Phi rB (iter Phi 1 (iter Phi rA (iter Phi 1 kA))) := by
+      rw [← iter_Phi_add 1 rA kA, ← iter_Phi_add (1 + rA) 1 kA,
+          ← iter_Phi_add (1 + rA + 1) rB kA]
       congr 1; omega
     rw [h1]
     simp [iter, hAB, hBA]
@@ -523,55 +523,55 @@ theorem h2_cycle_system_aligned {kA kB rA rB : Nat}
     by_cases h0 : kA' = 0
     · have : kB = 0 := by
         rw [← hAB]
-        change iter forwardK rA kA' = 0
-        rw [h0, iter_forwardK_zero]
+        change iter Phi rA kA' = 0
+        rw [h0, iter_Phi_zero]
       omega
     · omega
   have hkB'_pos : kB' > 0 := by
     by_cases h0 : kB' = 0
     · have : kA = 0 := by
         rw [← hBA]
-        change iter forwardK rB kB' = 0
-        rw [h0, iter_forwardK_zero]
+        change iter Phi rB kB' = 0
+        rw [h0, iter_Phi_zero]
       omega
     · omega
-  -- Realize step A (`kA → kA'`) with explicit `(t1, d1)` from `forwardK_one_step_xmin_bound`
-  -- Wait: use `Ln_reverse_complete` for `(t1, d1)` and `(t2, d2)` AND `forwardK_one_step_xmin_bound`!
-  -- Actually, `forwardK_one_step_xmin_bound` produces `p1 = higherReverseMap n1 t1 d1` where
+  -- Realize step A (`kA → kA'`) with explicit `(t1, d1)` from `Phi_one_step_xmin_bound`
+  -- Wait: use `Ln_reverse_complete` for `(t1, d1)` and `(t2, d2)` AND `Phi_one_step_xmin_bound`!
+  -- Actually, `Phi_one_step_xmin_bound` produces `p1 = higherReverseMap n1 t1 d1` where
   -- `(t1, d1)` comes from `decodeLayer (6*kA+1)`, which ALSO satisfies `Ln_node_iff_linear`!
-  -- Even simpler: let `p1` come from `forwardK_one_step_xmin_bound` and show `p1.a = n1 + 1 + d1 + 2*t1`?
-  -- No, we can directly get `(p1, t1, d1)` from `decodeLayer` (since `forwardK_one_step_xmin_bound` literally
+  -- Even simpler: let `p1` come from `Phi_one_step_xmin_bound` and show `p1.a = n1 + 1 + d1 + 2*t1`?
+  -- No, we can directly get `(p1, t1, d1)` from `decodeLayer` (since `Phi_one_step_xmin_bound` literally
   -- returns `higherReverseMap n1 t1 d1`, and we know `p1.eval kA' = kA` uniquely determines `2^p1.a * kA' + p1.h = 3^n1 * kA`)!
   -- Wait: for `kA`, `decodeLayer (6 * kA + 1)` gives `(n1, k0_A, iA)` with `t1 = iA / 2, d1 = iA % 2`.
   -- So `p1 := higherReverseMap n1 t1 d1` satisfies `hlinA`, `Ln_primitive_drop_bound`, `valley_coupled_Ln_step_bound`,
-  -- AND `xmin_bound` (actually `forwardK_one_step_xmin_bound` already proves it for THAT exact `p1`,
-  -- wait: `forwardK_one_step_xmin_bound` has `∃ p1`, so we don't know `p1` equals `higherReverseMap n1 t1 d1`
+  -- AND `xmin_bound` (actually `Phi_one_step_xmin_bound` already proves it for THAT exact `p1`,
+  -- wait: `Phi_one_step_xmin_bound` has `∃ p1`, so we don't know `p1` equals `higherReverseMap n1 t1 d1`
   -- UNLESS we know `p1.a` is uniquely determined! Wait: `p1.a` IS uniquely determined by `kA`, OR even simpler:
-  -- just check that `p1` from `forwardK_one_step_xmin_bound` has `p1.m = n1`, `p1.eval kA' = kA`,
+  -- just check that `p1` from `Phi_one_step_xmin_bound` has `p1.m = n1`, `p1.eval kA' = kA`,
   -- and `Achievable p1` — wait: we can prove a 5-line lemma `Ln_reverse_unique_a`? No, even simpler:
   -- in `valley_coupled_Ln_step_bound`, we only need `hlinA` for `(t1, d1)` — and `decodeLayer` gives `(t1, d1)`
-  -- AND `h1_xmin` is just `forwardK_one_step_xmin_bound` if we check `p1.a`! Wait: why not just use
-  -- `dfloor_cycle_xmin_bound` directly on `kA` (which uses `F` from `forwardK_chain_xmin`)?
-  -- Oh! Because `dfloor_cycle_xmin_bound` gives SOME `F_xmin` and `h2_cycle_system` wants ONE `A` for ALL 5 bounds!
+  -- AND `h1_xmin` is just `Phi_one_step_xmin_bound` if we check `p1.a`! Wait: why not just use
+  -- `Phi_cycle_xmin_bound` directly on `kA` (which uses `F` from `Phi_chain_xmin`)?
+  -- Oh! Because `Phi_cycle_xmin_bound` gives SOME `F_xmin` and `h2_cycle_system` wants ONE `A` for ALL 5 bounds!
   -- Wait: EVERY `Achievable F` with `F.InDomain kA` and `F.eval kA = kA` and `F.m = M` HAS THE SAME `F.a`?!
-  -- YES!! Because `kA` is a fixed point of `F`, wait: `F` is determined by the `forwardK` orbit (by `forwardK_unique`),
+  -- YES!! Because `kA` is a fixed point of `F`, wait: `F` is determined by the `Phi` orbit (by `Phi_unique`),
   -- OR even simpler: just prove `L1_chain_realize_clean` + `higher_step_all_bounds` directly at `kA` and `kB`!
   -- Let's check: how many lines is `higher_step_all_bounds`? It just extracts `(t1, d1)` from `decodeLayer`
-  -- and calls `Ln_primitive_drop_bound`, `valley_coupled_Ln_step_bound`, AND `forwardK_one_step_xmin_bound`?
+  -- and calls `Ln_primitive_drop_bound`, `valley_coupled_Ln_step_bound`, AND `Phi_one_step_xmin_bound`?
   -- Wait: if we just prove `p1.a = p1'.a`? No, we don't even need `p1.a = p1'.a` — we ALREADY know
-  -- `forwardK_one_step_xmin_bound` gives `p1` with `p1 = higherReverseMap n1 t1 d1`!
+  -- `Phi_one_step_xmin_bound` gives `p1` with `p1 = higherReverseMap n1 t1 d1`!
   -- Wait: we can prove `higher_step_xmin_for_td` in 5 lines: `t1, d1` in `Ln_node_iff_linear` IS unique
   -- (by `layerNode_injective`), OR we just use `decodeLayer` directly!
   -- Let's check: for `kA`, `let iA := (decodeLayer (6 * kA + 1)).2.2; let t1 := iA / 2; let d1 := iA % 2`.
   -- That gives `hlinA` directly! And for `xmin = 159`, we ALREADY proved the 15-line `hstrict` inside
-  -- `forwardK_one_step_xmin_bound`, OR we can just prove `forwardK_one_step_xmin_eq` by `Ln_reverse_complete`!
+  -- `Phi_one_step_xmin_bound`, OR we can just prove `Phi_one_step_xmin_eq` by `Ln_reverse_complete`!
   -- WAIT A SECOND! We DON'T need `A` in `2^A * 159^2 < 3^M * 161^2` to be the SAME `A` as in Theorem 35!!
   -- LOOK AT `checkH2One M`:
   --   `A0 = (3^M).log2 + 1` is the SMALLEST `A` with `3^M < 2^A`!
   --   ANY `A` with `3^M < 2^A` satisfies `A ≥ A0`, so `2^A * 159^2 ≥ 2^A0 * 159^2`!
   --   So `2^A_xmin * 159^2 < 3^M * 161^2` ALREADY IMPLIES `2^A0 * 159^2 < 3^M * 161^2`,
   --   WHICH IS ALL `checkH2One M` NEEDS!!
-  -- OH!! GENIUS!! We don't even need `A_xmin = A_vc` — we just use `dfloor_cycle_xmin_bound` for `A_xmin`
+  -- OH!! GENIUS!! We don't even need `A_xmin = A_vc` — we just use `Phi_cycle_xmin_bound` for `A_xmin`
   -- and `A_vc` from the 4-piece product, and BOTH satisfy `3^M < 2^A` so BOTH satisfy `A ≥ A0`!!
   rcases (Ln_reverse_complete (n := n1) hn1 kA' kA).mp ⟨rfl, rfl⟩ with ⟨t1, d1, hd1, hlinA⟩
   rcases (Ln_reverse_complete (n := n2) hn2 kB' kB).mp ⟨rfl, rfl⟩ with ⟨t2, d2, hd2, hlinB⟩
@@ -669,9 +669,9 @@ theorem h2_cycle_system_aligned {kA kB rA rB : Nat}
     rw [hFa, hFm] at h1; exact h1
   -- 2. Theorem 35 product bound for `A`:
   have hdrop1 : (2 ^ (n1 - 1) - 1) * (2 ^ p1.a * kA') < 2 ^ (n1 - 1) * (3 ^ n1 * kA) :=
-    Ln_primitive_drop_bound hn1 (forwardK_ge_arrivalKRes kA) hlinA
+    Ln_primitive_drop_bound hn1 (Phi_ge_arrivalKRes kA) hlinA
   have hdrop2 : (2 ^ (n2 - 1) - 1) * (2 ^ p2.a * kB') < 2 ^ (n2 - 1) * (3 ^ n2 * kB) :=
-    Ln_primitive_drop_bound hn2 (forwardK_ge_arrivalKRes kB) hlinB
+    Ln_primitive_drop_bound hn2 (Phi_ge_arrivalKRes kB) hlinB
   -- Helper to multiply 4 step bounds `(c1 * 2^p1.a * kA' < d1 * 3^n1 * kA)` + `haA_le` + `hdrop2` + `haB_le`
   have hprod4 : ∀ c1 d1 : Nat,
       c1 * (2 ^ p1.a * kA') < d1 * (3 ^ n1 * kA) →
@@ -727,56 +727,56 @@ theorem h2_cycle_system_aligned {kA kB rA rB : Nat}
       rw [cycleM_eq_orbitSum]
       have hsplit : rA + rB + 2 = 1 + rA + 1 + rB := by omega
       rw [hsplit, orbitSum_append, orbitSum_append, orbitSum_append]
-      have h1 : orbitSum forwardSteps 1 kA = n1 := by simp [orbitSum, n1]
-      have h2 : orbitSum forwardSteps rA (iter forwardK 1 kA) = rA := by
-        change orbitSum forwardSteps rA kA' = rA
+      have h1 : orbitSum PhiSteps 1 kA = n1 := by simp [orbitSum, n1]
+      have h2 : orbitSum PhiSteps rA (iter Phi 1 kA) = rA := by
+        change orbitSum PhiSteps rA kA' = rA
         rw [← cycleM_eq_orbitSum]; exact (zero_higher_step_stats rA kA' hL1A).1
-      have h3 : orbitSum forwardSteps 1 (iter forwardK (1 + rA) kA) = n2 := by
-        have : iter forwardK (1 + rA) kA = kB := by rw [iter_forwardK_add 1 rA kA]; exact hAB
+      have h3 : orbitSum PhiSteps 1 (iter Phi (1 + rA) kA) = n2 := by
+        have : iter Phi (1 + rA) kA = kB := by rw [iter_Phi_add 1 rA kA]; exact hAB
         rw [this]; simp [orbitSum, n2]
-      have h4 : orbitSum forwardSteps rB (iter forwardK (1 + rA + 1) kA) = rB := by
-        have : iter forwardK (1 + rA + 1) kA = kB' := by
-          rw [iter_forwardK_add (1 + rA) 1 kA, iter_forwardK_add 1 rA kA,
-              show iter forwardK 1 kA = forwardK kA from rfl, hAB]; rfl
+      have h4 : orbitSum PhiSteps rB (iter Phi (1 + rA + 1) kA) = rB := by
+        have : iter Phi (1 + rA + 1) kA = kB' := by
+          rw [iter_Phi_add (1 + rA) 1 kA, iter_Phi_add 1 rA kA,
+              show iter Phi 1 kA = Phi kA from rfl, hAB]; rfl
         rw [this, ← cycleM_eq_orbitSum]; exact (zero_higher_step_stats rB kB' hL1B).1
       rw [h1, h2, h3, h4]; omega
     have hN_eq : cycleHigherDepthSum (rA + rB + 2) kA = n1 + n2 := by
       rw [cycleHigherDepthSum_eq_orbitSum]
       have hsplit : rA + rB + 2 = 1 + rA + 1 + rB := by omega
       rw [hsplit, orbitSum_append, orbitSum_append, orbitSum_append]
-      have h1 : orbitSum (fun x => if forwardSteps x ≥ 2 then forwardSteps x else 0) 1 kA = n1 := by
+      have h1 : orbitSum (fun x => if PhiSteps x ≥ 2 then PhiSteps x else 0) 1 kA = n1 := by
         simp [orbitSum, hn1, n1]
-      have h2 : orbitSum (fun x => if forwardSteps x ≥ 2 then forwardSteps x else 0) rA (iter forwardK 1 kA) = 0 := by
-        change orbitSum (fun x => if forwardSteps x ≥ 2 then forwardSteps x else 0) rA kA' = 0
+      have h2 : orbitSum (fun x => if PhiSteps x ≥ 2 then PhiSteps x else 0) rA (iter Phi 1 kA) = 0 := by
+        change orbitSum (fun x => if PhiSteps x ≥ 2 then PhiSteps x else 0) rA kA' = 0
         rw [← cycleHigherDepthSum_eq_orbitSum]; exact (zero_higher_step_stats rA kA' hL1A).2.1
-      have h3 : orbitSum (fun x => if forwardSteps x ≥ 2 then forwardSteps x else 0) 1 (iter forwardK (1 + rA) kA) = n2 := by
-        have : iter forwardK (1 + rA) kA = kB := by rw [iter_forwardK_add 1 rA kA]; exact hAB
+      have h3 : orbitSum (fun x => if PhiSteps x ≥ 2 then PhiSteps x else 0) 1 (iter Phi (1 + rA) kA) = n2 := by
+        have : iter Phi (1 + rA) kA = kB := by rw [iter_Phi_add 1 rA kA]; exact hAB
         rw [this]; simp [orbitSum, hn2, n2]
-      have h4 : orbitSum (fun x => if forwardSteps x ≥ 2 then forwardSteps x else 0) rB (iter forwardK (1 + rA + 1) kA) = 0 := by
-        have : iter forwardK (1 + rA + 1) kA = kB' := by
-          rw [iter_forwardK_add (1 + rA) 1 kA, iter_forwardK_add 1 rA kA,
-              show iter forwardK 1 kA = forwardK kA from rfl, hAB]; rfl
+      have h4 : orbitSum (fun x => if PhiSteps x ≥ 2 then PhiSteps x else 0) rB (iter Phi (1 + rA + 1) kA) = 0 := by
+        have : iter Phi (1 + rA + 1) kA = kB' := by
+          rw [iter_Phi_add (1 + rA) 1 kA, iter_Phi_add 1 rA kA,
+              show iter Phi 1 kA = Phi kA from rfl, hAB]; rfl
         rw [this, ← cycleHigherDepthSum_eq_orbitSum]; exact (zero_higher_step_stats rB kB' hL1B).2.1
       rw [h1, h2, h3, h4]; omega
     have hH_eq : cycleHigherCount (rA + rB + 2) kA = 2 := by
       rw [cycleHigherCount_eq_orbitSum]
       have hsplit : rA + rB + 2 = 1 + rA + 1 + rB := by omega
       rw [hsplit, orbitSum_append, orbitSum_append, orbitSum_append]
-      have h1 : orbitSum (fun x => if forwardSteps x ≥ 2 then 1 else 0) 1 kA = 1 := by
+      have h1 : orbitSum (fun x => if PhiSteps x ≥ 2 then 1 else 0) 1 kA = 1 := by
         simp [orbitSum, hn1]
-      have h2 : orbitSum (fun x => if forwardSteps x ≥ 2 then 1 else 0) rA (iter forwardK 1 kA) = 0 := by
-        change orbitSum (fun x => if forwardSteps x ≥ 2 then 1 else 0) rA kA' = 0
+      have h2 : orbitSum (fun x => if PhiSteps x ≥ 2 then 1 else 0) rA (iter Phi 1 kA) = 0 := by
+        change orbitSum (fun x => if PhiSteps x ≥ 2 then 1 else 0) rA kA' = 0
         rw [← cycleHigherCount_eq_orbitSum]; exact hL1A
-      have h3 : orbitSum (fun x => if forwardSteps x ≥ 2 then 1 else 0) 1 (iter forwardK (1 + rA) kA) = 1 := by
-        have : iter forwardK (1 + rA) kA = kB := by rw [iter_forwardK_add 1 rA kA]; exact hAB
+      have h3 : orbitSum (fun x => if PhiSteps x ≥ 2 then 1 else 0) 1 (iter Phi (1 + rA) kA) = 1 := by
+        have : iter Phi (1 + rA) kA = kB := by rw [iter_Phi_add 1 rA kA]; exact hAB
         rw [this]; simp [orbitSum, hn2]
-      have h4 : orbitSum (fun x => if forwardSteps x ≥ 2 then 1 else 0) rB (iter forwardK (1 + rA + 1) kA) = 0 := by
-        have : iter forwardK (1 + rA + 1) kA = kB' := by
-          rw [iter_forwardK_add (1 + rA) 1 kA, iter_forwardK_add 1 rA kA,
-              show iter forwardK 1 kA = forwardK kA from rfl, hAB]; rfl
+      have h4 : orbitSum (fun x => if PhiSteps x ≥ 2 then 1 else 0) rB (iter Phi (1 + rA + 1) kA) = 0 := by
+        have : iter Phi (1 + rA + 1) kA = kB' := by
+          rw [iter_Phi_add (1 + rA) 1 kA, iter_Phi_add 1 rA kA,
+              show iter Phi 1 kA = Phi kA from rfl, hAB]; rfl
         rw [this, ← cycleHigherCount_eq_orbitSum]; exact hL1B
       rw [h1, h2, h3, h4]
-    have hcontr := dfloor_cycle_L1_contraction (d := rA + rB + 2) (by omega) hkA hd_cyc
+    have hcontr := Phi_cycle_L1_contraction (d := rA + rB + 2) (by omega) hkA hd_cyc
     rw [hM_eq, hN_eq, hH_eq] at hcontr
     exact hcontr
   -- 4. Valley-Coupled bound:
@@ -793,40 +793,40 @@ theorem h2_cycle_system_aligned {kA kB rA rB : Nat}
     rw [cycleM_eq_orbitSum]
     have hsplit : rA + rB + 2 = 1 + rA + 1 + rB := by omega
     rw [hsplit, orbitSum_append, orbitSum_append, orbitSum_append]
-    have h1 : orbitSum forwardSteps 1 kA = n1 := by simp [orbitSum, n1]
-    have h2 : orbitSum forwardSteps rA (iter forwardK 1 kA) = rA := by
-      change orbitSum forwardSteps rA kA' = rA
+    have h1 : orbitSum PhiSteps 1 kA = n1 := by simp [orbitSum, n1]
+    have h2 : orbitSum PhiSteps rA (iter Phi 1 kA) = rA := by
+      change orbitSum PhiSteps rA kA' = rA
       rw [← cycleM_eq_orbitSum]; exact (zero_higher_step_stats rA kA' hL1A).1
-    have h3 : orbitSum forwardSteps 1 (iter forwardK (1 + rA) kA) = n2 := by
-      have : iter forwardK (1 + rA) kA = kB := by rw [iter_forwardK_add 1 rA kA]; exact hAB
+    have h3 : orbitSum PhiSteps 1 (iter Phi (1 + rA) kA) = n2 := by
+      have : iter Phi (1 + rA) kA = kB := by rw [iter_Phi_add 1 rA kA]; exact hAB
       rw [this]; simp [orbitSum, n2]
-    have h4 : orbitSum forwardSteps rB (iter forwardK (1 + rA + 1) kA) = rB := by
-      have : iter forwardK (1 + rA + 1) kA = kB' := by
-        rw [iter_forwardK_add (1 + rA) 1 kA, iter_forwardK_add 1 rA kA,
-            show iter forwardK 1 kA = forwardK kA from rfl, hAB]; rfl
+    have h4 : orbitSum PhiSteps rB (iter Phi (1 + rA + 1) kA) = rB := by
+      have : iter Phi (1 + rA + 1) kA = kB' := by
+        rw [iter_Phi_add (1 + rA) 1 kA, iter_Phi_add 1 rA kA,
+            show iter Phi 1 kA = Phi kA from rfl, hAB]; rfl
       rw [this, ← cycleM_eq_orbitSum]; exact (zero_higher_step_stats rB kB' hL1B).1
     rw [h1, h2, h3, h4]; omega
   have hH_eq_cycle : cycleHigherCount (rA + rB + 2) kA = 2 := by
     rw [cycleHigherCount_eq_orbitSum]
     have hsplit : rA + rB + 2 = 1 + rA + 1 + rB := by omega
     rw [hsplit, orbitSum_append, orbitSum_append, orbitSum_append]
-    have h1 : orbitSum (fun x => if forwardSteps x ≥ 2 then 1 else 0) 1 kA = 1 := by
+    have h1 : orbitSum (fun x => if PhiSteps x ≥ 2 then 1 else 0) 1 kA = 1 := by
       simp [orbitSum, hn1]
-    have h2 : orbitSum (fun x => if forwardSteps x ≥ 2 then 1 else 0) rA (iter forwardK 1 kA) = 0 := by
-      change orbitSum (fun x => if forwardSteps x ≥ 2 then 1 else 0) rA kA' = 0
+    have h2 : orbitSum (fun x => if PhiSteps x ≥ 2 then 1 else 0) rA (iter Phi 1 kA) = 0 := by
+      change orbitSum (fun x => if PhiSteps x ≥ 2 then 1 else 0) rA kA' = 0
       rw [← cycleHigherCount_eq_orbitSum]; exact hL1A
-    have h3 : orbitSum (fun x => if forwardSteps x ≥ 2 then 1 else 0) 1 (iter forwardK (1 + rA) kA) = 1 := by
-      have : iter forwardK (1 + rA) kA = kB := by rw [iter_forwardK_add 1 rA kA]; exact hAB
+    have h3 : orbitSum (fun x => if PhiSteps x ≥ 2 then 1 else 0) 1 (iter Phi (1 + rA) kA) = 1 := by
+      have : iter Phi (1 + rA) kA = kB := by rw [iter_Phi_add 1 rA kA]; exact hAB
       rw [this]; simp [orbitSum, hn2]
-    have h4 : orbitSum (fun x => if forwardSteps x ≥ 2 then 1 else 0) rB (iter forwardK (1 + rA + 1) kA) = 0 := by
-      have : iter forwardK (1 + rA + 1) kA = kB' := by
-        rw [iter_forwardK_add (1 + rA) 1 kA, iter_forwardK_add 1 rA kA,
-            show iter forwardK 1 kA = forwardK kA from rfl, hAB]; rfl
+    have h4 : orbitSum (fun x => if PhiSteps x ≥ 2 then 1 else 0) rB (iter Phi (1 + rA + 1) kA) = 0 := by
+      have : iter Phi (1 + rA + 1) kA = kB' := by
+        rw [iter_Phi_add (1 + rA) 1 kA, iter_Phi_add 1 rA kA,
+            show iter Phi 1 kA = Phi kA from rfl, hAB]; rfl
       rw [this, ← cycleHigherCount_eq_orbitSum]; exact hL1B
     rw [h1, h2, h3, h4]
   have h159_bound : 2 ^ ((3 ^ M).log2 + 1) * 159 ^ 2 < 3 ^ M * 161 ^ 2 := by
     have hlb := cycle_orbitOddLowerBound_159 (d := rA + rB + 2) (by omega) hkA hd_cyc
-    rcases dfloor_cycle_xmin_bound (d := rA + rB + 2) (by omega) hkA (by omega) hd_cyc hlb with
+    rcases Phi_cycle_xmin_bound (d := rA + rB + 2) (by omega) hkA (by omega) hd_cyc hlb with
       ⟨Fx, _, hFxm, _, _, hFx_exp, _, hFx_prod⟩
     rw [hM_eq_cycle] at hFxm
     rw [hH_eq_cycle, hFxm] at hFx_prod
@@ -1068,43 +1068,43 @@ theorem no_h2_cycle_of_baker_bound
           3 ^ M * (2 ^ (n1 + n2) - 2 ^ (n1 + 1)) * 2 ^ (n2 - 1)) →
       M ≤ 859)
     {d k : Nat} (hd : d ≥ 1) (hk : k > 0)
-    (hcyc : iter forwardK d k = k)
+    (hcyc : iter Phi d k = k)
     (hh2 : cycleHigherCount d k = 2) : False := by
   have hhigher : hasHigherStep d k := (hasHigherStep_iff_higherCount_pos d k).mpr (by omega)
   rcases exists_higher_index d k hhigher with ⟨i0, _, hstep_i0⟩
   rcases cycle_rotate_i hd hk hcyc i0 with ⟨hk0, hcyc0, _, hh2_0, _, _, _⟩
   rw [hh2] at hh2_0
-  let k0 := iter forwardK i0 k
+  let k0 := iter Phi i0 k
   change k0 > 0 at hk0
-  change iter forwardK d k0 = k0 at hcyc0
-  change forwardSteps k0 ≥ 2 at hstep_i0
+  change iter Phi d k0 = k0 at hcyc0
+  change PhiSteps k0 ≥ 2 at hstep_i0
   change cycleHigherCount d k0 = 2 at hh2_0
   cases d with
   | zero => omega
   | succ d' =>
-    have hrest1 : cycleHigherCount d' (forwardK k0) = 1 := by
+    have hrest1 : cycleHigherCount d' (Phi k0) = 1 := by
       simp only [cycleHigherCount, hstep_i0, ↓reduceIte] at hh2_0; omega
-    rcases split_second_higher d' (forwardK k0) hrest1 with ⟨r1, hr1, hL1_0, hstep_k1, hL1_1⟩
-    let k1 := iter forwardK r1 (forwardK k0)
-    change forwardSteps k1 ≥ 2 at hstep_k1
+    rcases split_second_higher d' (Phi k0) hrest1 with ⟨r1, hr1, hL1_0, hstep_k1, hL1_1⟩
+    let k1 := iter Phi r1 (Phi k0)
+    change PhiSteps k1 ≥ 2 at hstep_k1
     let r2 := d' - 1 - r1
-    have hk1_iter : iter forwardK (r1 + 1) k0 = k1 := iter_succ forwardK r1 k0
+    have hk1_iter : iter Phi (r1 + 1) k0 = k1 := iter_succ Phi r1 k0
     have hk1_pos : k1 > 0 := by
       rw [← hk1_iter]; exact (cycle_rotate_i (d := d' + 1) (by omega) hk0 hcyc0 (r1 + 1)).1
-    have hL1_1' : cycleHigherCount r2 (forwardK k1) = 0 := by
-      have : iter forwardK (r1 + 1) (forwardK k0) = forwardK k1 := by
-        rw [iter_forwardK_add r1 1 (forwardK k0)]; rfl
+    have hL1_1' : cycleHigherCount r2 (Phi k1) = 0 := by
+      have : iter Phi (r1 + 1) (Phi k0) = Phi k1 := by
+        rw [iter_Phi_add r1 1 (Phi k0)]; rfl
       rw [← this]; exact hL1_1
-    have h10 : iter forwardK r2 (forwardK k1) = k0 := by
-      have h1 : iter forwardK (r1 + 2 + r2) k0 = iter forwardK r2 (iter forwardK (r1 + 2) k0) :=
-        iter_forwardK_add (r1 + 2) r2 k0
-      have h2 : iter forwardK (r1 + 2) k0 = forwardK k1 := by
-        rw [iter_forwardK_add (r1 + 1) 1 k0, hk1_iter]; rfl
+    have h10 : iter Phi r2 (Phi k1) = k0 := by
+      have h1 : iter Phi (r1 + 2 + r2) k0 = iter Phi r2 (iter Phi (r1 + 2) k0) :=
+        iter_Phi_add (r1 + 2) r2 k0
+      have h2 : iter Phi (r1 + 2) k0 = Phi k1 := by
+        rw [iter_Phi_add (r1 + 1) 1 k0, hk1_iter]; rfl
       have hsum : r1 + 2 + r2 = d' + 1 := by omega
       rw [hsum, hcyc0, h2] at h1
       exact h1.symm
-    -- Orient `(kA, kB)` so `forwardSteps kA ≤ forwardSteps kB` without re-splitting!
-    rcases Nat.le_total (forwardSteps k0) (forwardSteps k1) with hle01 | hle10
+    -- Orient `(kA, kB)` so `PhiSteps kA ≤ PhiSteps kB` without re-splitting!
+    rcases Nat.le_total (PhiSteps k0) (PhiSteps k1) with hle01 | hle10
     · rcases h2_cycle_system_aligned hk0 hk1_pos hstep_i0 hstep_k1 hle01 hL1_0 hL1_1' rfl h10 with
         ⟨A, hexp, h159, hL1, hThm35, hVC⟩
       have hMle := hRhinH2 _ A _ _ (by omega) hstep_i0 hle01 (by omega) hexp hL1 hThm35 hVC
