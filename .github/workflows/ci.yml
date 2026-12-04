@@ -38,7 +38,7 @@ jobs:
         run: python3 scripts/verify_rhin_cutoffs.py
 
   build-pdf:
-    name: Build LaTeX Paper
+    name: Build LaTeX Papers
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -49,11 +49,19 @@ jobs:
           working_directory: paper
           root_file: layer_induced_collatz.tex
 
-      - name: Upload compiled PDF artifact
+      - name: Compile robinson_nonexistence_of_collatz_cycles.tex
+        uses: xu-cheng/latex-action@v3
+        with:
+          working_directory: paper
+          root_file: robinson_nonexistence_of_collatz_cycles.tex
+
+      - name: Upload compiled PDF artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: layer_induced_collatz-pdf
-          path: paper/layer_induced_collatz.pdf
+          name: paper-pdfs
+          path: |
+            paper/layer_induced_collatz.pdf
+            paper/robinson_nonexistence_of_collatz_cycles.pdf
           if-no-files-found: error
 
   release-latest:
@@ -66,10 +74,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Download compiled PDF artifact
+      - name: Download compiled PDF artifacts
         uses: actions/download-artifact@v4
         with:
-          name: layer_induced_collatz-pdf
+          name: paper-pdfs
           path: dist
 
       - name: Update rolling latest tag and release
@@ -80,16 +88,21 @@ jobs:
           git tag -f latest "$GITHUB_SHA"
           git push -f origin refs/tags/latest
 
-          NOTES="Automated rolling PDF build from \`${GITHUB_SHA::7}\` on \`${GITHUB_REF_NAME}\`."
+          NOTES="Automated rolling PDF builds from \`${GITHUB_SHA::7}\` on \`${GITHUB_REF_NAME}\`."
           if gh release view latest >/dev/null 2>&1; then
-            gh release upload latest dist/layer_induced_collatz.pdf --clobber
+            gh release upload latest \
+              dist/layer_induced_collatz.pdf \
+              dist/robinson_nonexistence_of_collatz_cycles.pdf \
+              --clobber
             gh release edit latest \
-              --title "Latest Paper Build (Rolling)" \
+              --title "Latest Paper Builds (Rolling)" \
               --notes "$NOTES"
           else
-            gh release create latest dist/layer_induced_collatz.pdf \
+            gh release create latest \
+              dist/layer_induced_collatz.pdf \
+              dist/robinson_nonexistence_of_collatz_cycles.pdf \
               --prerelease \
-              --title "Latest Paper Build (Rolling)" \
+              --title "Latest Paper Builds (Rolling)" \
               --notes "$NOTES"
           fi
 
@@ -101,10 +114,10 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Download compiled PDF artifact
+      - name: Download compiled PDF artifacts
         uses: actions/download-artifact@v4
         with:
-          name: layer_induced_collatz-pdf
+          name: paper-pdfs
           path: dist
 
       - name: Create or update versioned release
@@ -113,9 +126,14 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" dist/layer_induced_collatz.pdf --clobber
+            gh release upload "$GITHUB_REF_NAME" \
+              dist/layer_induced_collatz.pdf \
+              dist/robinson_nonexistence_of_collatz_cycles.pdf \
+              --clobber
           else
-            gh release create "$GITHUB_REF_NAME" dist/layer_induced_collatz.pdf \
+            gh release create "$GITHUB_REF_NAME" \
+              dist/layer_induced_collatz.pdf \
+              dist/robinson_nonexistence_of_collatz_cycles.pdf \
               --latest \
               --generate-notes \
               --title "$GITHUB_REF_NAME"

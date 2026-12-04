@@ -1,9 +1,11 @@
 # A Layer-Induced Reduction of the Collatz Map
 
 **Author:** Rhett S. Robinson
-**Paper (PDF):** [Latest build (`layer_induced_collatz.pdf`)](https://github.com/rrhett/collatz/releases/download/latest/layer_induced_collatz.pdf) · [All releases](https://github.com/rrhett/collatz/releases)
+**Manuscripts (Latest PDF builds — [All releases](https://github.com/rrhett/collatz/releases)):**
+- **Working Preprint:** [`robinson_nonexistence_of_collatz_cycles.pdf`](https://github.com/rrhett/collatz/releases/download/latest/robinson_nonexistence_of_collatz_cycles.pdf) — focused working preprint on the nonexistence of nontrivial Collatz cycles with at most 88 higher-layer visits.
+- **Research Manuscript (overall status):** [`layer_induced_collatz.pdf`](https://github.com/rrhett/collatz/releases/download/latest/layer_induced_collatz.pdf) — comprehensive research monograph documenting the full status of the layer-induced framework, including the $h$-cycle bounds as well as broader structural results reproduced within this framework (such as $\mathbb{Z}_3$/$\mathbb{Z}_2$ measure duality and the unconditional $\Omega(N^{2/3})$ density bound).
 
-This repository contains the paper and zero-dependency Lean 4 formalization for a **layer-induced return-time reduction** $\Phi : \mathbb{Z}_{\ge 0} \to \mathbb{Z}_{\ge 0}$ of the odd Collatz (Syracuse) map, together with formally verified partial results on cycle elimination, power-law density, and $p$-adic duality.
+This repository contains the manuscripts and zero-dependency Lean 4 formalization for a **layer-induced return-time reduction** $\Phi : \mathbb{Z}_{\ge 0} \to \mathbb{Z}_{\ge 0}$ of the odd Collatz (Syracuse) map, together with formally verified partial results on cycle elimination, power-law density, and $p$-adic duality.
 
 > **Scope & Honesty Note:** This project does **not** prove the Collatz Conjecture. The induced map $\Phi$ is dynamically conjugate to a first-return version of the Syracuse map and inherits its classical barriers (a fat Cantor complement in $\mathbb{Z}_3$, the $\approx 0.84$ Krasikov–Lagarias LP ceiling, conjugacy to Tao's $3$-adic mixing, and the Baker/bounded-$h$ cycle barrier). Its contributions are a clean algebraic/combinatorial packaging, a genuine generalization of Simons–de Weger $m$-cycle bounds to $h$-cycles with arbitrarily many $L_1$ steps, an unconditional $\Omega(N^{2/3})$ density proof on $\mathbb{Z}/81\mathbb{Z}$, and a self-contained pure Lean 4 formalization.
 
@@ -40,9 +42,10 @@ This repository contains the paper and zero-dependency Lean 4 formalization for 
 ```text
 .
 ├── paper/
-│   ├── layer_induced_collatz.tex   # Manuscript (CC-BY-4.0)
-│   ├── references.bib              # Bibliography
-│   └── Makefile                    # Builds layer_induced_collatz.pdf
+│   ├── robinson_nonexistence_of_collatz_cycles.tex  # Working preprint (CC-BY-4.0)
+│   ├── layer_induced_collatz.tex                    # Overall research manuscript (CC-BY-4.0)
+│   ├── references.bib                               # Bibliography (for layer_induced_collatz.tex)
+│   └── Makefile                                     # Builds both PDFs
 ├── lean/                           # Pure Lean 4.36.0 formalization (0 Mathlib, 0 sorrys, GPLv3)
 │   ├── lean-toolchain
 │   ├── lakefile.toml
@@ -71,11 +74,12 @@ Uses only the Python 3 standard library (`decimal`, `math`):
 python3 scripts/verify_rhin_cutoffs.py
 ```
 
-### LaTeX Paper
-Pre-built PDFs are published automatically via GitHub Actions on [Releases](https://github.com/rrhett/collatz/releases) ([latest rolling build](https://github.com/rrhett/collatz/releases/download/latest/layer_induced_collatz.pdf)). To compile locally:
+### LaTeX Manuscripts
+Pre-built PDFs are published automatically via GitHub Actions on [Releases](https://github.com/rrhett/collatz/releases) (latest rolling builds: [`robinson_nonexistence_of_collatz_cycles.pdf`](https://github.com/rrhett/collatz/releases/download/latest/robinson_nonexistence_of_collatz_cycles.pdf) and [`layer_induced_collatz.pdf`](https://github.com/rrhett/collatz/releases/download/latest/layer_induced_collatz.pdf)). To compile locally:
 ```bash
 cd paper
-make
+make        # builds both PDFs
+make jis    # builds only the working JIS preprint
 ```
 
 ---
@@ -92,4 +96,4 @@ The layer-induced Collatz framework, original conjecture ledger, and research di
 ## License
 
 - **Code** (`lean/` and `scripts/`): GNU General Public License v3.0 ([`LICENSE`](LICENSE)).
-- **Paper** (`paper/`): Creative Commons Attribution 4.0 International ([`paper/LICENSE`](paper/LICENSE)).
+- **Manuscripts** (`paper/`): Creative Commons Attribution 4.0 International ([`paper/LICENSE`](paper/LICENSE)).

@@ -14,6 +14,7 @@ import CollatzLean.Cycles
 import CollatzLean.Combinatorics
 import CollatzLean.SievePlateau
 import CollatzLean.CycleBounds
+import CollatzLean.ParityString
 import CollatzLean.H2Cycles
 import CollatzLean.GeneralHCycles
 import CollatzLean.HercherBootstrap
