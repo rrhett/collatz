@@ -6,12 +6,19 @@
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
 \usepackage{enumitem}
-\usepackage[hidelinks]{hyperref}
+\usepackage[usenames]{color}
+\usepackage[colorlinks=true,
+linkcolor=webgreen,
+filecolor=webbrown,
+citecolor=webgreen]{hyperref}
+
+\definecolor{webgreen}{rgb}{0,.5,0}
+\definecolor{webbrown}{rgb}{.6,0,0}
 
 \newcommand{\Z}{\mathbb{Z}}
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\odd}{\mathbb{Z}_{\ge 1}^{\mathrm{odd}}}
-\newcommand{\Zgz}{\mathbb{Z}_{\ge 0}}
+\newcommand{\Zgez}{\mathbb{Z}_{\ge 0}}
 \newcommand{\valtwo}{\nu_2}
 \newcommand{\Lh}{L_{\ge 2}}
 \newcommand{\modd}[2]{#1\ \mbox{\rm (mod}\ #2\mbox{\rm )}}
@@ -58,9 +65,9 @@ The Collatz conjecture is equivalent to the connectivity of the backward tree of
 We investigate the existence of nontrivial Collatz cycles.
 Simons and de Weger proved that every nontrivial cycle has at least 69 local
   minima, and Hercher extended this bound to at least 92 local minima.
-Within the layer-induced framework, we parameterize cycles by their count of
+Within this layer-induced framework, we parameterize cycles by their count of
   higher-layer visits and remaining base-layer visits, and prove general cycle
-  bounds that eliminate all nontrivial cycles with at most 88 higher-layer
+  bounds that rule out all nontrivial cycles with at most 88 higher-layer
   visits, thereby ruling out infinitely many families of cycles with arbitrarily
   many local minima.
 \end{abstract}
@@ -68,40 +75,56 @@ Within the layer-induced framework, we parameterize cycles by their count of
 \section{Introduction}
 \label{sec:intro}
 
-Let $\odd$ denote the set of positive odd integers, and define the odd Collatz (Syracuse) map $C : \odd \to \odd$ by
+Let $\odd$ denote the set of positive odd integers,
+and define the odd Collatz (Syracuse) map $C : \odd \to \odd$ by
 \[
   C(x) = \frac{3x+1}{2^{\valtwo(3x+1)}},
 \]
 where $\valtwo(n) = \max\{m \ge 0 : 2^m \mid n\}$.
-The Collatz conjecture asserts that for every $x \in \odd$ there exists $t \ge 0$ with $C^t(x) = 1$.
-While the Collatz conjecture is currently unproven, several approaches have provided evidence to support it.
-For example, Terras~\cite{Terras1976} showed that almost all positive integers have a finite stopping time, i.e., eventually reach a value strictly smaller than their starting value.
-More recently, Tao~\cite{Tao2022} proved that for every function $f : \mathbb{Z}_{>0} \rightarrow \mathbb{R}$ with $\lim\limits_{n\rightarrow\infty} f(n)= \infty$ and almost every positive odd integer~$n$ (in the sense of logarithmic density), the Collatz sequence starting with $n$ reaches a number less than or equal to $f(n)$, namely
+The Collatz conjecture asserts that for every $x \in \odd$
+there exists $t \ge 0$ with $C^t(x) = 1$.
+While the Collatz conjecture is currently unproven, it is widely believed to be
+true and several approaches have provided evidence to support it.
+For example, Terras~\cite{Terras1976} showed that almost all positive integers have a
+finite stopping time, that is, $C^i(n) < n$ for some positive integer~$i$ for
+almost all $n > 0$ (in the sense of natural density).
+More recently, Tao~\cite{Tao2022} proved that for every function
+$f : \mathbb{Z}_{>0} \rightarrow \mathbb{R}$
+with $\lim\limits_{n\rightarrow\infty} f(n)= \infty$
+almost every positive odd integer~$n$ (in the sense of logarithmic density)
+reaches a number less than or equal to $f(n)$ under the Collatz map; that is
 \[\liminf_{k\rightarrow \infty} C^k(n)\leq f(n).\]
 Despite this progress, there remain two ways the conjecture could fail:
 \begin{itemize}
   \item There could be an unbounded sequence $n, C(n), \ldots$ with $\limsup_{i\rightarrow \infty} C^i(n)=\infty$.
-  \item There could be a nontrivial cycle $n, C(n), \ldots$ with $C^i(n)=n$ for some positive integer $i$.
+  \item There could be a nontrivial cycle $n, C(n), \ldots$ with $C^i(n)=n$
+    for some positive integer~$i$.
 \end{itemize}
 In this paper, we consider properties a nontrivial cycle would need to have.
 
 Simons and de Weger~\cite{SimonsDeWeger2005} investigated one such property.
-For odd $x$, we have $C(x) > x$ when $\valtwo(3x+1) = 1$ (where $C(x) = (3x+1)/2$) and $C(x) < x$ when $\valtwo(3x+1) \ge 2$ (where $C(x) \le (3x+1)/4 < x$ for $x > 1$), so every nontrivial cycle alternates between strictly increasing and strictly decreasing passages:
+For odd $x$, we have $C(x) = (3x+1)/2 > x$ when $\valtwo(3x+1) = 1$
+and $C(x) \le (3x+1)/4 < x$ when $\valtwo(3x+1) \ge 2$
+(as a nontrivial cycle always has $x > 1$),
+so every nontrivial cycle alternates between strictly increasing
+and strictly decreasing passages:
 
 \begin{definition}
   \label{dfn:cycle}
   Let $n, C(n),\ldots,C^i(n) = n$ be a nontrivial cycle of $C$ (that is, $n>1$ is odd).
-  We call this cycle an \emph{$m$-cycle} if it has exactly $m$ local minima (and therefore exactly $m$ local maxima), which coincide with the local minima of the compressed Collatz map.
+  We call this cycle an \emph{$m$-cycle} if it has exactly $m$ local minima
+  (and therefore exactly $m$ local maxima),
+  which coincide with the local minima of the compressed Collatz map.
 \end{definition}
 
 Simons and de Weger~\cite{SimonsDeWeger2005} proved that $m \geq 69$ for every nontrivial cycle, and Hercher~\cite{Hercher2023} proved $m \geq 92$.
 
-In this paper we construct a first-return (induced) map $\Phi : \Z_{\ge 0} \to \Z_{\ge 0}$
+In this paper we construct a first-return (induced) map $\Phi : \Zgez \to \Zgez$
 of $C$ onto its base congruence stratum $L_1$, modulo two elementary coalescences:
-$C(4x+1) = C(x)$ for $x \in \odd$ and $C^2(8k+1) = C^2(16k+3)$ for $k \in \Z_{\ge 0}$.
+$C(4x+1) = C(x)$ for $x \in \odd$ and $C^2(8k+1) = C^2(16k+3)$ for $k \in \Zgez$.
 Every odd integer belongs to a unique \emph{layer} $L_n(k)$ ($n \ge 1$, $k \ge 0$) and
 descends deterministically in $n-1$ odd steps into $L_1$, partitioning $\odd$ into
-local attraction \emph{basins} $B(k)$ indexed by $k \in \Z_{\ge 0}$.
+local attraction \emph{basins} $B(k)$ indexed by $k \in \Zgez$.
 
 Working in the layer index $k$ (where $8k+1$ is the principal element of $L_1(k)$) allows us to bound the contribution
 to the cycle product of a subset (every $L_1$ reverse map) of the cycle's steps to be at most one,
@@ -112,7 +135,11 @@ Using this result, we eliminate infinite families of $m$-cycles with arbitrarily
 
 \begin{theorem}[Layer-Induced Reduction]
 \label{thm:mainrigidity}
-The odd integers partition uniquely into layers $L_n(k)$, inducing a deterministic return map $\Phi : \Z_{\ge 0} \to \Z_{\ge 0}$ with disjoint backward generations $A_0 = \{0\}$, $A_{i+1} = \Phi^{-1}(A_i) \setminus \{0\}$, such that the Collatz conjecture holds if and only if $\bigcup_{i \ge 0} A_i = \Z_{\ge 0}$.
+The odd integers partition uniquely into layers $L_n(k)$, inducing a
+  deterministic return map $\Phi : \Zgez \to \Zgez$ with disjoint backward
+  generations $A_0 = \{0\}$, $A_{i+1} = \Phi^{-1}(A_i) \setminus \{0\}$, such
+  that the Collatz conjecture holds if and only if $\bigcup_{i \ge 0} A_i =
+  \Zgez$.
 Every achievable composition $F(k) = (2^a k + c)/3^m$ of primitive reverse maps satisfies
 $3c < 2^a - 3^m$.
 \end{theorem}
@@ -129,9 +156,10 @@ Then:
   \[
     3^M < 2^A \qquad\text{and}\qquad 2^A x_{\min}^h < 3^M (x_{\min} + 2)^h.
   \]
-  \item \emph{Universal $h$-step exponential bound:} For every integer $x \ge 2$ with $(27^h - 17^h)x \le 10\cdot 17^{h-1} N$,
+  \item \emph{Universal $h$-step exponential bound:} For every integer $y \ge 2$
+    with $(27^h - 17^h)y \le 10\cdot 17^{h-1} N$,
   \[
-    2^A (2^{x-1}-1)^h < 3^M (2^{x-1})^h.
+    2^A (2^{y-1}-1)^h < 3^M (2^{y-1})^h.
   \]
   Consequently, for every fixed $h \ge 1$, Rhin's effective linear-form bound~\cite{Rhin1987}
     implies an explicit finite upper bound $M \le M_{\max}(h)$ (Section~\ref{sec:hcycles})
@@ -155,16 +183,19 @@ Define the two affine generators $f_4(x) = 4x + 1$ and $f_2(x) = 2x + 1$ on $\od
 
 \begin{lemma}[Elementary Coalescences]
 \label{lem:coalescence}
-For every $x \in \odd$ and $k \in \Z_{\ge 0}$:
+For every $x \in \odd$ and $k \in \Zgez$:
 \begin{enumerate}[label=(\alph*),leftmargin=2em]
   \item $C(f_4(x)) = C(x)$;
-  \item $C(8k+1) = 6k+1$ and $C(16k+3) = 24k+5 = f_4(6k+1)$, hence $C^2(8k+1) = C^2(16k+3)$.
+  \item $C^2(8k+1) = C^2(16k+3)$.
 \end{enumerate}
 \end{lemma}
 
 \begin{proof}
-For (a), we have $3(4x+1)+1 = 4(3x+1)$, which multiplies $3x+1$ by $4$ and leaves its odd part unchanged.
-For (b), we have $3(8k+1)+1 = 4(6k+1)$ with $6k+1$ odd, while $3(16k+3)+1 = 2(24k+5) = 2 f_4(6k+1)$ with $24k+5$ odd; applying (a) yields $C^2(16k+3) = C(f_4(6k+1)) = C(6k+1) = C^2(8k+1)$.
+For (a), we have $3(4x+1)+1 = 4(3x+1)$,
+  which multiplies $3x+1$ by $4$ and leaves its odd part unchanged.
+For (b), we have $3(8k+1)+1 = 4(6k+1)$ with $6k+1$ odd,
+  while $3(16k+3)+1 = 2(24k+5) = 2 f_4(6k+1)$ with $24k+5$ odd;
+  applying (a) yields $C^2(16k+3) = C(f_4(6k+1)) = C(6k+1) = C^2(8k+1)$.
 \end{proof}
 
 \subsection{Layers and exact descent}
@@ -176,14 +207,20 @@ For $n \ge 1$, define the modulus $m_n = 2^{n+2}$ and principal residue
     3\cdot 2^n - 1, & \text{if $n$ is even.}
   \end{cases}
 \]
-The first four principal progressions $m_n k + r_n$ are $8k+1$ ($L_1$), $16k+11$ ($L_2$), $32k+7$ ($L_3$), and $64k+47$ ($L_4$).
+The first four principal progressions $m_n k + r_n$ are
+$8k+1$ ($L_1$), $16k+11$ ($L_2$), $32k+7$ ($L_3$), and $64k+47$ ($L_4$);
+the principal residues $(r_n)_{n \ge 1} = (1, 11, 7, 47, 31, 191, \ldots)$
+form sequence \seqnum{A303611} in the OEIS (from offset $3$).
 
 \begin{definition}[Layers]
-For $n \ge 1$ and $k \in \Z_{\ge 0}$, the \emph{layer} $L_n(k) \subset \odd$
+For $n \ge 1$ and $k \in \Zgez$, the \emph{layer} $L_n(k) \subset \odd$
 is the sequence $(a_i)_{i \ge 0}$ generated by the principal node $a_0 = m_n k + r_n$,
 the dual node $a_1 = f_2(a_0) = 2a_0 + 1$,
 and the $f_4$-recurrence $a_i = f_4(a_{i-2})$ for $i \ge 2$.
 \end{definition}
+
+Note that $L_1(0)$ is \seqnum{A086893} in the OEIS, and by
+Lemma~\ref{lem:coalescence} all its elements reach $1$ in at most two iterations of $C$.
 
 \begin{proposition}[Layer Partition and Descent]
 \label{prop:layerdescent}
@@ -197,7 +234,8 @@ and the $f_4$-recurrence $a_i = f_4(a_{i-2})$ for $i \ge 2$.
       3k,     & \text{if $n$ is odd.}
     \end{cases}
   \]
-  In particular, $C^{n-1}(x) \in L_1(k^*)$ with no earlier visit to $L_1$, where $k^* = 3^{n-1} k + \rho_n$ for the arrival residue
+  In particular, $C^{n-1}(x) \in L_1(k^*)$ with no earlier visit to $L_1$,
+    where $k^* = 3^{n-1} k + \rho_n$ for the arrival residue
   \[
     \rho_n = \frac{9^{\lfloor n/2 \rfloor} - 1}{4} \quad\text{($\rho_1=0$, $\rho_2=\rho_3=2$, $\rho_4=\rho_5=20$, $\ldots$)},
   \]
@@ -223,9 +261,14 @@ and the $f_4$-recurrence $a_i = f_4(a_{i-2})$ for $i \ge 2$.
 \[
   C(a_0) = \frac{3(2^{n+2}k + r_n) + 1}{2} = 2^{n+1}\cdot 3k + \frac{3r_n+1}{2}.
 \]
-When $n$ is even, we have $(3r_n+1)/2 = (9\cdot 2^n - 2)/2 = 2^{n+1}\cdot 2 + (2^{n-1}-1) = 2 m_{n-1} + r_{n-1}$, giving $C(a_0) \in L_{n-1}(3k+2)$.
-When $n$ is odd, we have $(3r_n+1)/2 = (3\cdot 2^n - 2)/2 = 3\cdot 2^{n-1} - 1 = r_{n-1}$, giving $C(a_0) \in L_{n-1}(3k)$.
-For the dual node $a_1 = 2a_0+1$, one checks similarly that $C(a_1) = 2C(a_0)+1$ is the dual node of $L_{n-1}(k')$.
+When $n$ is even, we have
+  $(3r_n+1)/2 = (9\cdot 2^n - 2)/2 = 2^{n+1}\cdot 2 + (2^{n-1}-1) = 2 m_{n-1} + r_{n-1}$,
+  giving $C(a_0) \in L_{n-1}(3k+2)$.
+When $n$ is odd, we have
+  $(3r_n+1)/2 = (3\cdot 2^n - 2)/2 = 3\cdot 2^{n-1} - 1 = r_{n-1}$,
+  giving $C(a_0) \in L_{n-1}(3k)$.
+For the dual node $a_1 = 2a_0+1$,
+  one checks similarly that $C(a_1) = 2C(a_0)+1$ is the dual node of $L_{n-1}(k')$.
 Iterating $n-1$ times gives the closed form for $\rho_n$.
 \end{proof}
 
@@ -233,13 +276,13 @@ Iterating $n-1$ times gives the closed form for $\rho_n$.
 
 \begin{definition}[Basins, Forward Map, and Generations]
   \label{defn:basins}
-  For each $k \in \Zgz$, the \emph{local basin} $B(k) \subset \odd$ is the union
-  of $L_1(k)$ and all higher layers $L_n(j)$ ($n \ge 2$, $j \in \Z_{\ge 0}$)
+  For each $k \in \Zgez$, the \emph{local basin} $B(k) \subset \odd$ is the union
+  of $L_1(k)$ and all higher layers $L_n(j)$ ($n \ge 2$, $j \in \Zgez$)
   whose descent under Proposition~\ref{prop:layerdescent}(b) lands in $L_1(k)$
   (i.e., $3^{n-1} j + \rho_n = k$).
-  Independently, for every $k \in \Z_{\ge 0}$, let $y = 6k+1$ lie in its unique layer
-  $L_n(k_0)$ ($n \ge 1$, $k_0 \in \Z_{\ge 0}$),
-  and define the \emph{layer-induced Collatz map} $\Phi : \Z_{\ge 0} \to \Z_{\ge 0}$ by
+  Independently, for every $k \in \Zgez$, let $y = 6k+1$ lie in its unique layer
+  $L_n(k_0)$ ($n \ge 1$, $k_0 \in \Zgez$),
+  and define the \emph{layer-induced Collatz map} $\Phi : \Zgez \to \Zgez$ by
 \[
   \Phi(k) = 3^{n-1} k_0 + \rho_n,
 \]
@@ -258,7 +301,8 @@ Note that $\Phi(0) = 0$ since $6(0)+1 = 1 \in L_1(0)$.
 \begin{proposition}[Equivalence to the Collatz Conjecture and Cycles]
 \label{prop:ccequiv}
 The generations $(A_i)_{i \ge 0}$ are pairwise disjoint unconditionally.
-Moreover, the Collatz conjecture holds if and only if $\bigcup_{i \ge 0} A_i = \Z_{\ge 0}$.
+Moreover, the Collatz conjecture holds if and only if $\bigcup_{i \ge 0} A_i =
+  \Zgez$.
 Furthermore, the odd Collatz map $C$ has a nontrivial cycle if and only if $\Phi$ has a nontrivial cycle $k_0 \to k_1 \to \cdots \to k_{d-1} \to k_0$ with $d \ge 1$ and $k_i > 0$.
 \end{proposition}
 
@@ -290,7 +334,7 @@ Every solution $k' \in \Phi^{-1}(k)$ arises from a unique primitive map in one o
   \item \emph{$L_1 \to L_1$ maps ($m = 1$, $d \in \{0, 1\}$, $t \ge 0$):}
   \[
     F_{1,d,t}(k) = \frac{2^{2+d+2t} k + c_{1,d,t}}{3}, \qquad
-    c_{1,d,t} = \frac{4^t(3d+2)-2}{3} \in \Z_{\ge 0},
+    c_{1,d,t} = \frac{4^t(3d+2)-2}{3} \in \Zgez,
   \]
   where $a = 2 + d + 2t$, corresponding to $6k'+1 = f_4^{t}(8k+1)$ ($d=0$)
   or $f_4^{t}(16k+3)$ ($d=1$), with $F_{1,0,0}(k) = 4k/3$.
@@ -302,15 +346,16 @@ Every solution $k' \in \Phi^{-1}(k)$ arises from a unique primitive map in one o
   where $a = n + 1 + d + 2t \ge n + 1$, corresponding to
   $6k'+1 = f_4^t(2^d(2^{n+2}k_0 + r_n) + d)$ with $k = 3^{n-1}k_0 + \rho_n$.
 \end{enumerate}
-Moreover, $k' \in \Z$ if and only if $k$ lies in a single residue class modulo~$3^m$, and $k \in \Z$ if and only if $k'$ lies in a single residue class modulo~$2^a$.
+Moreover, $k' \in \Z$ if and only if $k$ lies in a single residue class modulo~$3^m$,
+  and $k \in \Z$ if and only if $k'$ lies in a single residue class modulo~$2^a$.
 \end{proposition}
 
 \begin{proof}
 By Definition~\ref{defn:basins} and Proposition~\ref{prop:layerdescent}(a),
   the equation $\Phi(k') = k$ holds if and only if $6k'+1$ lies in a unique layer $L_n(k_0)$
-  ($n \ge 1$, $k_0 \in \Z_{\ge 0}$) satisfying $k = 3^{n-1}k_0 + \rho_n$, and at
-  a unique index $i = 2t + d$ ($t \ge 0$, $d \in \{0,1\}$) within $L_n(k_0)$, i.e.,
-  $6k' + 1 = f_4^t(a_d)$ where $a_d = 2^d(2^{n+2}k_0 + r_n) + d$.
+  ($n \ge 1$, $k_0 \in \Zgez$) satisfying $k = 3^{n-1}k_0 + \rho_n$, and at
+  a unique index $i = 2t + d$ ($t \ge 0$, $d \in \{0,1\}$) within $L_n(k_0)$,
+  that is $6k' + 1 = f_4^t(a_d)$ where $a_d = 2^d(2^{n+2}k_0 + r_n) + d$.
 By induction on $t$, we have $f_4^t(u) = 4^t u + (4^t - 1)/3$, so $6k' + 1 = f_4^t(a_d)$
   rearranges to
   \[
@@ -321,8 +366,8 @@ For (a), setting $n = 1$ gives $\rho_1 = 0$, $k_0 = k$, and $r_1 = 1$, so
   $3a_d + 1 = 3\cdot 2^{3+d}k + (3\cdot 2^d + 3d + 1) = 3\cdot 2^{3+d}k + 2(3d + 2)$
   for both $d = 0$ and $d = 1$. Substituting into the formula for $6k'$ and dividing
   by $6$ yields $F_{1,d,t}(k)$ with $c_{1,d,t} = (4^t(3d+2)-2)/3$; since
-  $4^t \equiv \modd{1}{3}$, the constant $c_{1,d,t}$ is a non-negative integer, and $c_{1,0,0} = 0$
-  gives $F_{1,0,0}(k) = 4k/3$.
+  $4^t \equiv \modd{1}{3}$, the constant $c_{1,d,t}$ is a non-negative integer,
+  and $c_{1,0,0} = 0$ gives $F_{1,0,0}(k) = 4k/3$.
 
 For (b), when $n \ge 2$ we have $3a_d + 1 = 3\cdot 2^{n+2+d}k_0 + (3\cdot 2^d r_n + 3d + 1)$.
   Substituting $k_0 = (k - \rho_n)/3^{n-1}$ into the formula for $6k'$ yields
@@ -330,24 +375,27 @@ For (b), when $n \ge 2$ we have $3a_d + 1 = 3\cdot 2^{n+2+d}k_0 + (3\cdot 2^d r_
     F_{n,d,t}(k) = \frac{2^{n+1+d+2t}(k - \rho_n) + 3^{n-1}\!\Bigl(\dfrac{4^t(3\cdot 2^d r_n + 3d + 1) - 4}{6}\Bigr)}{3^n}.
   \]
   We verify $2^{n-1}(8\rho_n + 2) = 3^{n-1}(r_n + 1)$ directly:
-  when $n = 2q + 1$ is odd, we have $8\rho_n + 2 = 2\cdot 9^q = 2\cdot 3^{n-1}$ and $r_n + 1 = 2^n$,
-  so both sides equal $2^n 3^{n-1}$; when $n = 2q$ is even, we have
-  $8\rho_n + 2 = 2\cdot 9^q = 2\cdot 3^n$ and $r_n + 1 = 3\cdot 2^n$,
+  when $n = 2q + 1$ is odd,
+  we have $8\rho_n + 2 = 2\cdot 9^q = 2\cdot 3^{n-1}$ and $r_n + 1 = 2^n$,
+  so both sides equal $2^n 3^{n-1}$;
+  when $n = 2q$ is even,
+  we have $8\rho_n + 2 = 2\cdot 9^q = 2\cdot 3^n$ and $r_n + 1 = 3\cdot 2^n$,
   so both sides equal $2^n 3^n$.
   Thus $3^{n-1}r_n - 2^{n+2}\rho_n = 2^n - 3^{n-1}$.
   Using this identity to rewrite the constant term of $F_{n,d,t}(k)$ gives
   \[
     c_{n,d,t} = 2^{n-1+d}4^t + 3^{n-1}\!\biggl(\frac{3d + 1 - 3\cdot 2^d}{6}4^t - \frac{2}{3}\biggr).
   \]
-  Since $3d + 1 - 3\cdot 2^d = -2$ for both $d = 0$ and $d = 1$, this collapses to
+  Since $3d + 1 - 3\cdot 2^d = -2$ for both $d = 0$ and $d = 1$, this reduces to
   $c_{n,d,t} = 2^{n-1+d}4^t - 3^{n-2}(4^t + 2) \in \Z$.
 
 Finally, since $\gcd(2^a, 3^m) = 1$, the linear relation $3^m k' = 2^a k + c$ implies
-  that $k' \in \Z$ if and only if $k \equiv \modd{-2^{-a}c}{3^m}$, and $k \in \Z$ if and
-  only if $k' \equiv \modd{3^{-m}c}{2^a}$. (For $n \ge 2$, since $4^t + 2 \equiv \modd{0}{3}$
+  that $k' \in \Z$ if and only if $k \equiv \modd{-2^{-a}c}{3^m}$,
+  and $k \in \Z$ if and only if $k' \equiv \modd{3^{-m}c}{2^a}$.
+  For $n \ge 2$, since $4^t + 2 \equiv \modd{0}{3}$
   and $2^{n-1}(8\rho_n+2) = 3^{n-1}(r_n+1)$, we have
   $2^a\rho_n + c_{n,d,t} \equiv \modd{0}{3^{n-1}}$, so $k' \in \Z$ automatically ensures
-  $k_0 = (k - \rho_n)/3^{n-1} \in \Z$.)
+  $k_0 = (k - \rho_n)/3^{n-1} \in \Z$.
 \end{proof}
 
 \begin{remark}[Unified $(m, r)$ Indexing]
@@ -363,13 +411,17 @@ with total $2$-exponent $a = m + r$, where $r = 1 + d + 2t \ge 1$.
 \subsection{Expanding compositions}
 \label{sec:expanding}
 
-Call a map $F(k) = (2^a k + c)/3^m$ \emph{achievable} if it is a finite composition $F = f_1 \circ \cdots \circ f_\ell$ of primitive reverse maps.
-Composing $F_2(k) = (2^{a_2} k + c_2)/3^{m_2}$ with $F_1(k) = (2^{a_1} k + c_1)/3^{m_1}$ multiplies the denominators and numerators of the slopes, giving
+Call a map $F(k) = (2^a k + c)/3^m$ \emph{achievable}
+if it is a finite composition $F = f_1 \circ \cdots \circ f_\ell$ of primitive reverse maps.
+Composing
+$F_2(k) = (2^{a_2} k + c_2)/3^{m_2}$ with
+$F_1(k) = (2^{a_1} k + c_1)/3^{m_1}$
+multiplies the denominators and numerators of the slopes, giving
 \[
   (F_2 \circ F_1)(k) = \frac{2^{a_1+a_2} k + (2^{a_2} c_1 + 3^{m_1} c_2)}{3^{m_1+m_2}}.
 \]
 
-\begin{theorem}[The $-\frac{1}{3}$ Barrier]
+\begin{theorem}[The Base Offset Bound]
 \label{thm:barrier}
 Every achievable composition $F(k) = (2^a k + c)/3^m$ satisfies $F(-1/3) < -1/3$, equivalently
 \[
@@ -402,8 +454,10 @@ For $F_{n,d,t}$ ($n \ge 2$), the closed form gives
     3c_{n,d,t} \le (4\cdot 2^{n-1+d}4^t - 2) - 3\cdot 3^{n-1} = 2^a - 3^n - 2 < 2^a - 3^n.
   \]
 
-Parts (a) and (b) follow immediately: if $F(k) = k$ with $k > 0$, then $(3^m - 2^a)k = c$;
-  if $2^a < 3^m$ then $c < 0$ contradicts $k > 0$, so $2^a > 3^m$ and $c = -(2^a - 3^m)k < 0$.
+If $2^a < 3^m$, then $2^a - 3^m < 0$ and (a) follows immediately.
+For (b), if $F(k) = k$ with $k > 0$, then $(3^m - 2^a)k = c$;
+  if $2^a < 3^m$ then $c < 0$ contradicts $k > 0$,
+  so $2^a > 3^m$ and $c = -(2^a - 3^m)k < 0$.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:mainrigidity}]
@@ -424,7 +478,13 @@ and let $N = \sum_{i : n_i \ge 2} n_i = M - r$ be the total depth of the higher-
 
 \begin{proposition}[Parity-String Characterization of $h$, $r$, and $m$]
 \label{prop:parityhsdw}
-Let $x_0 \to x_1 \to \cdots \to x_{M-1} \to x_0$ be the odd Collatz cycle corresponding to $k_0 \to \cdots \to k_{d-1} \to k_0$, and write its compressed Collatz parity string (with $1$ for $x \mapsto (3x+1)/2$ and $0$ for $x \mapsto x/2$) as the cyclic sequence of zero-run lengths $z_i = \valtwo(3x_i + 1) - 1 \ge 0$ ($i \in \Z/M\Z$).
+Let $x_0 \to x_1 \to \cdots \to x_{M-1} \to x_0$
+  be the odd Collatz cycle corresponding to
+  $k_0 \to \cdots \to k_{d-1} \to k_0$,
+  and write its compressed Collatz parity string
+  (with $1$ for $x \mapsto (3x+1)/2$ and $0$ for $x \mapsto x/2$)
+  as the cyclic sequence of zero-run lengths
+  $z_i = \valtwo(3x_i + 1) - 1 \ge 0$ ($i \in \Z/M\Z$).
 Then:
 \begin{enumerate}[label=(\alph*),leftmargin=2em]
   \item \emph{Local $L_1$ criterion:} For every $i \in \Z/M\Z$,
@@ -438,7 +498,9 @@ Then:
     and the number of maximal runs of $\Lh$ steps
     (equivalently, consecutive pairs $(x_i, x_{i+1}) \in L_1 \times \Lh$)
     is equal to $h$.
-  \item \emph{Comparison with Simons--de Weger:} The Simons--de Weger peak count $m = \bigl|\{i \in \Z/M\Z : z_i \ge 1\}\bigr|$ (the number of maximal $1$-runs in the circular parity string) always satisfies
+  \item \emph{Comparison with Simons--de Weger:} The Simons--de Weger peak count
+    $m = \bigl|\{i \in \Z/M\Z : z_i \ge 1\}\bigr|$
+    (the number of maximal $1$-runs in the circular parity string) always satisfies
   \[
     \max\!\Bigl(h,\; \Bigl\lceil\frac{h+r}{2}\Bigr\rceil\Bigr) \;\le\; m \;\le\; 2h + r.
   \]
@@ -454,44 +516,57 @@ Then $3x_i + 1 = 4^t(3u+1)$, so $z_i = 2t + \valtwo(3u+1) - 1$ has the same pari
   then $\valtwo(3u+1) = 2$ and $z_i$ is odd.
   If $u \equiv \modd{3}{16}$ ($x_i$ is in the dual $f_4$-chain),
   then $\valtwo(3u+1) = 1$, $z_i$ is even, and
-  $x_{i+1} \equiv \modd{5}{8}$, which implies $\valtwo(3x_{i+1}+1) \ge 3$ and hence $z_{i+1}\ge 2$.
+  $x_{i+1} \equiv \modd{5}{8}$,
+  which implies $\valtwo(3x_{i+1}+1) \ge 3$ and hence $z_{i+1}\ge 2$.
   Conversely, if $z_i$ is odd, then $\valtwo(3u+1) \ge 2$ is even, which together with
   $u \not\equiv \modd{5}{8}$ forces $u \equiv \modd{1}{8}$ (the principal $f_4$-chain of $L_1$).
 If $z_i$ is even, then $u \equiv \modd{3}{4}$, so $\valtwo(3u+1) = 1$ and $x_{i+1} = (3u+1)/2$.
 Checking $u \bmod 16$ directly:
 \begin{itemize}[leftmargin=2em]
-  \item $u \equiv \modd{3}{16} \implies z_{i+1} \ge 2$ (as above, $x_i$ is in the dual $f_4$-chain of $L_1$);
-  \item $u \equiv \modd{11}{16} \implies x_{i+1} \equiv \modd{1}{8} \implies \valtwo(3x_{i+1}+1) = 2 \implies z_{i+1} = 1$;
-  \item $u \equiv \modd{7, 15}{16} \implies x_{i+1} \equiv \modd{3}{4} \implies \valtwo(3x_{i+1}+1) = 1 \implies z_{i+1} = 0$.
+  \item $u \equiv \modd{3}{16} \implies z_{i+1} \ge 2$
+    (as above, $x_i$ is in the dual $f_4$-chain of $L_1$);
+  \item $u \equiv \modd{11}{16} \implies x_{i+1} \equiv \modd{1}{8}
+    \implies \valtwo(3x_{i+1}+1) = 2 \implies z_{i+1} = 1$;
+  \item $u \equiv \modd{7, 15}{16} \implies x_{i+1} \equiv \modd{3}{4}
+    \implies \valtwo(3x_{i+1}+1) = 1 \implies z_{i+1} = 0$.
 \end{itemize}
 Thus, when $z_i$ is even, we have $x_i \in L_1$ if and only if $z_{i+1} \ge 2$.
 
-For (b), for every $x_i \in L_1(k)$, the image $C(x_i)$ is either $6k+1$ or $f_4(6k+1)$,
-  both lying in $L_{n(k)}$.
-If $n(k) = 1$, then $x_{i+1} \in L_1(\Phi(k))$; if $n(k) \ge 2$, then
-  $x_{i+1}, \ldots, x_{i+n(k)-1}$ descend through $L_{n(k)}, \ldots, L_2$
-  (a maximal run of $n(k)-1$ steps in $\Lh$) before landing at $x_{i+n(k)} \in L_1(\Phi(k))$.
+  For (b), for every $x_i \in L_1(k)$, the image $x_{i+1} = C(x_i)$
+  is either $6k+1$ or $f_4(6k+1)$, both lying in $L_{n(k)}$.
+If $n(k) = 1$, then $x_{i+1} \in L_1(\Phi(k))$, contributing $1$ to $r$;
+  if $n(k) \ge 2$, then $x_{i+1}, \ldots, x_{i+n(k)-1}$
+  descend through $L_{n(k)}, \ldots, L_2$
+  (a maximal run of $n(k)-1$ steps in $\Lh$) before landing at
+  $x_{i+n(k)} \in L_1(\Phi(k))$,
+  contributing $1$ to $h$.
 
-For (c), let $P = \{i \in \Z/M\Z : z_i \ge 1\}$ so $|P| = m$, and let
-  $S = \{i \in \Z/M\Z : x_i \in L_1\}$ so $|S| = h + r$ by (b).
+For (c), let $P = \{i \in \Z/M\Z : z_i \ge 1\}$ be the indices of the peaks,
+  so $|P| = m$, and let $S = \{i \in \Z/M\Z : x_i \in L_1\}$ so $|S| = h + r$ by~(b).
 \begin{itemize}[leftmargin=2em]
-  \item \emph{Proof of $h \le m$:} Let
+  \item \emph{Proof of $h \le m$:} Construct $p$ as follows. Let
     $E = \{i \in \Z/M\Z : x_i \in L_2 \text{ and } x_{i+1} \in L_1\}$ be
     the set of endpoints of maximal $\Lh$-runs, so $|E| = h$.
-For each $i \in E$, the condition $x_i \in L_2$ gives $z_{i+1} \in \{0, 1\}$,
+For each $i \in E$,
+    the condition $x_i \in L_2$ gives $z_{i+1} \in \{0, 1\}$ by~(a),
     while $x_{i+1} \in L_1$ forces either $z_{i+1} = 1$ (set $p(i) = i+1$)
     or $z_{i+1} = 0$ and $z_{i+2} \ge 2$ (set $p(i) = i+2$).
+    Thus $p(i)$ is the index of the next positive zero-run length at each
+    endpoint of a maximal $\Lh$-run.
 In both cases $p(i) \in P$, and $p : E \to P$ is injective: if $p(i) = p(j)$ for $i \ne j$,
-    then (up to swapping $i$ and $j$) we have $i + 2 \equiv \modd{j + 1}{M}$,
+    then $x_i, x_j \in L_2$ and (up to swapping $i$ and $j$)
+    we have $i + 2 \equiv \modd{j + 1}{M}$,
     so $j \equiv \modd{i + 1}{M}$, contradicting $x_{i+1} \in L_1$ and $x_j \in L_2$.
 Hence $h = |E| \le m$.
   \item \emph{Proof of $\lceil(h+r)/2\rceil \le m$:} Partition $S$ into
     $S_1 = \{i \in S : z_i \ge 1\}$ and $S_0 = \{i \in S : z_i = 0\}$.
 Clearly $S_1 \subseteq P$, so $|S_1| \le m$.
-For every $i \in S_0$, since $z_i = 0$ is even and $x_i \in L_1$, part~(a) gives $z_{i+1} \ge 2$, hence $i+1 \in P$; by injectivity of $i \mapsto i+1$ on $\Z/M\Z$, we have $|S_0| \le m$.
+For every $i \in S_0$, since $z_i = 0$ is even and $x_i \in L_1$,
+    part~(a) gives $z_{i+1} \ge 2$, hence $i+1 \in P$;
+    by injectivity of $i \mapsto i+1$ on $\Z/M\Z$, we have $|S_0| \le m$.
 Adding yields $2m \ge |S_1| + |S_0| = h + r$.
-  \item \emph{Proof of $m \le 2h + r$:} Partition $P$ into $P \cap S$ (size $\le h + r$)
-    and $P \setminus S$.
+  \item \emph{Proof of $m \le 2h + r$:} Partition $P$ into
+    $P \cap S$ (size $\le h + r$) and $P \setminus S$.
 If $i \in P \setminus S$, then $x_i \in \Lh$ and $z_i \ge 1$,
     so $z_i$ is even by~(a) and hence $z_i \ge 2$.
 Applying~(a) at index $i-1$ yields $(x_{i-1}, x_i) \in L_1 \times \Lh$.
@@ -503,10 +578,10 @@ By~(b) there are exactly $h$ such transitions,
 \begin{remark}[Relation Between $m$ and $h + r$]
 \label{rem:sdwvshr}
 Proposition~\ref{prop:parityhsdw}(c) shows that $m = \Theta(h + r)$ unconditionally
-  for every cycle; in particular, every cycle with large $r$ necessarily has
-  large $m \ge \lceil(h+r)/2\rceil$.  (Moreover, in the natural $2$-adic
+  for every cycle; in particular, for every cycle a large $r$ forces a
+  large $m \ge \lceil(h+r)/2\rceil$.  In the natural $2$-adic
   density on $\odd$, both $L_1$ and $\{x \equiv \modd{1}{4}\}$ have density
-  $\frac{1}{2}$, so $m$ and $h+r$ agree in expectation on typical orbits.)
+  $\frac{1}{2}$, so $m$ and $h+r$ agree in expectation on typical orbits.
   Equality $m = h + r$ can fail in either direction: \texttt{10100} has $z =
   (1, 2)$, labels $(L_1, \Lh)$, $h = 1$, $r = 0$, and $m = 2 = 2h+r$, whereas
   \texttt{111000} has $z = (0, 0, 3)$, labels $(\Lh, L_1, L_1)$, $h = 1$, $r =
@@ -611,13 +686,15 @@ Every nontrivial cycle of $\Phi$ satisfies $h \ge 1$, $2h \le N \le M$, $3^M < 2
   \[
     1 < \frac{2^A}{3^M} < \prod_{i : n_i \ge 2} \frac{2^{n_i - 1}}{2^{n_i - 1} - 1}.
   \]
-  \item \emph{$x_{\min}$-tightened bound:} If all odd integers in the cycle are $\ge x_{\min} \ge 1$, then
+  \item \emph{$x_{\min}$-tightened bound:} If all odd integers in the cycle are
+    $x_i \ge x_{\min} \ge 1$, then
   \[
     2^A x_{\min}^h < 3^M (x_{\min} + 2)^h.
   \]
   \item \emph{$L_1$-contraction bound:}
   \[
-    2^{2M - N - h} < 3^{M - h}, \qquad\text{i.e.,}\qquad r < \frac{\log(3/2)}{\log(4/3)}(N - h) \approx 1.40942\,(N - h).
+    2^{2M - N - h} < 3^{M - h}, \qquad\text{i.e.,}\qquad
+    r < \frac{\log(3/2)}{\log(4/3)}(N - h) \approx 1.40942\,(N - h).
   \]
 \end{enumerate}
 \end{theorem}
@@ -658,24 +735,32 @@ exponential upper bound on $2^A/3^M - 1$ in terms of $M$:
 $n_0 > (2 - \log_2 3)(M-1) + 1 \approx 0.41504\,M$,
 and $2^A/3^M - 1 < (2^{n_0-1} - 1)^{-1}$.
 
-For $h \ge 2$, Theorem~\ref{thm:cycleproduct}(a) alone is insufficient because
+For $h \ge 2$, Theorem~\ref{thm:cycleproduct}(a) is insufficient because
 one higher-layer depth $n_j$ could be small (say $n_j = 2$)
 even when $N = \sum n_i$ is large.
-The key observation is that a large depth $n_j$ elsewhere in the cycle
-forces $k$ to be exponentially large at that visit ($3k \ge 2^{n_j-1}-1$),
+A large depth $n_r$ elsewhere in the cycle forces $k$
+to be exponentially large at that visit ($3k \ge 2^{n_r-1}-1$),
 and backward propagation along the cycle prevents $k$ from shrinking too fast
-before reaching the small-$n_i$ step, with all intervening $L_1$ steps
+before reaching the small-$n_j$ step, with all intervening $L_1$ steps
 contributing zero loss:
 
 \begin{lemma}[Backward $k$-Propagation and Valley-Coupled Drop Bound]
 \label{lem:valleycoupled}
 \leavevmode
 \begin{enumerate}[label=(\alph*),leftmargin=2em]
-  \item Along every $\ell$ steps of $\Phi$ from $u$ to $v = \Phi^\ell(u)$ with higher-layer depth sum $N_\ell$ and count $h_\ell$, setting $P = N_\ell - h_\ell$, we have
+  \item Along every $\ell$ steps of $\Phi$ from $u=u_0 \to u_1 \to \cdots \to
+    u_{\ell} = v = \Phi^\ell(u)$
+    with higher-layer depth sum $N_\ell$ and count $h_\ell$,
+    letting $P = N_\ell - h_\ell$ be the number of $C$ steps landing in $\Lh$, we have
   \[
     2^P v \le 3^P u.
   \]
-  \item Suppose $k_0 \to k_0'$ is an $L_{n_0}$ step ($n_0 \ge 2$) followed by a segment of total higher-layer excess $P$ ending at an $L_{n_j}$ arrival $v$ (so $3v \ge 2^{n_j-1}-1$).
+  \item Suppose $k_0 \to k_0'$ is an $L_{n_0}$ step ($n_0 \ge 2$)
+    with primitive reverse map $F_{n_0,d,t}$ of $2$-exponent $a_0=n_0+1+d+2t$
+    followed by
+    an $\ell$-step segment of total higher-layer excess $P$ as in (a)
+    ending at $v = \Phi^\ell(k_0')$ with $n(v)=n_j \ge 2$
+    (so $6v + 1 \ge r_{n_j} \implies 3v \ge 2^{n_j-1}-1$).
 Set $Q = n_0 + P$ and $T = Q + n_j$.
 Whenever $2^T > 2^{Q+1} + 3^Q$, we have
   \[
@@ -685,9 +770,9 @@ Whenever $2^T > 2^{Q+1} + 3^Q$, we have
 \end{lemma}
 
 \begin{proof}
-Part (a) follows by induction on $\ell$: each $L_1$ step satisfies $k_{i+1} \le k_i$
+Part (a) follows by induction on $\ell$: each $L_1$ step satisfies $u_{i+1} \le u_i$
   (contributing $0$ to $P$), while each $L_n$ step ($n \ge 2$)
-  satisfies $2^{n-1} k_{i+1} < 3^{n-1} k_i$ (contributing $n-1$ to $P$).
+  satisfies $2^{n-1} u_{i+1} < 3^{n-1} u_i$ (contributing $n-1$ to $P$).
 
 For (b), combining $c_{n_0,d,t}=2^{n_0-1+d}4^t-3^{n_0-2}(4^t+2)$ with $4^t + 2 \le 3\cdot 4^t$,
   we have $-c_{n_0,d,t} < 3^{n_0-1}4^t$, so
@@ -704,7 +789,7 @@ For (b), combining $c_{n_0,d,t}=2^{n_0-1+d}4^t-3^{n_0-2}(4^t+2)$ with $4^t + 2 \
     (2^T - 2^{Q+1})4^t < 3^{P+1}(3^{n_0}k_0 + 3^{n_0-1}4^t) = 3^{Q+1}k_0 + 3^Q4^t.
   \]
   Setting $D=2^T-2^{Q+1}-3^Q > 0$, this rearranges to $D\cdot 4^t < 3^{Q+1}k_0$.
-  Multiplying our first inequality by $D$ and substituting $4^t$ times this inequality gives
+  Multiplying our first inequality by $D$ and substituting this inequality gives
   \[
     D\cdot (2^{a_0}k_0') < D\cdot (3^{n_0}k_0) + 3^Q(3^{n_0}k_0) = (2^T - 2^{Q+1})(3^{n_0}k_0)
   \]
@@ -723,10 +808,10 @@ a uniform exponential bound for every fixed $h \ge 1$. First we establish the fo
   higher-layer visits along the cycle ($1 \le L \le h$) have depths
   $n_1, \ldots, n_{L-1} \ge 2$. For $1 \le j \le L-1$, set
   \[
-    P_j = \sum_{r=1}^{j-1}(n_r - 1),\qquad
+    P_j = \sum_{i=1}^{j-1}(n_i - 1),\qquad
     Q_j = n_0 + P_j,\qquad
     T_j = Q_j + n_j,\qquad
-    S = \sum_{r=0}^{L-1}n_r.
+    S = \sum_{i=0}^{L-1}n_i.
   \]
   If $y \ge 2$, $n_0 < y$, and $2^{T_j}-2^{Q_j+1} < 2^{y-1}3^{Q_j}$ for all
   $1 \le j \le L-1$, then
@@ -736,7 +821,7 @@ a uniform exponential bound for every fixed $h \ge 1$. First we establish the fo
 \end{lemma}
 
 \begin{proof}
-  Write $S_j=\sum_{r=0}^{j-1}n_r$, so $S = S_L$. First, note that for $j=1$ we have
+  Write $S_j=\sum_{i=0}^{j-1}n_i$, so $S = S_L$. First, note that for $j=1$ we have
   \[
   10 S_1 = 10 n_0 < 10 y = (27^1 - 17^1)y.
   \]
@@ -757,13 +842,13 @@ a uniform exponential bound for every fixed $h \ge 1$. First we establish the fo
 \begin{theorem}[Universal $h$-Step Exponential Cycle Bound]
 \label{thm:generalh}
 For every nontrivial cycle of $\Phi$ with $h \ge 1$, $M$, $N$,
-  and every integer $x \ge 2$ satisfying
+  and every integer $y \ge 2$ satisfying
 \[
-  (27^h - 17^h)\,x \le 10\cdot 17^{h-1}\,N,
+  (27^h - 17^h)\,y \le 10\cdot 17^{h-1}\,N,
 \]
 we have
 \[
-  2^A (2^{x-1} - 1)^h < 3^M (2^{x-1})^h.
+  2^A (2^{y-1} - 1)^h < 3^M (2^{y-1})^h.
 \]
 \end{theorem}
 
@@ -771,47 +856,48 @@ we have
   First we note that it suffices to show that every higher-layer visit $k_0 \to k_0'$
   (with depth $n_0 \ge 2$) on the cycle satisfies
   \[
-    (2^{x-1}-1)2^{a_0}k_0' < 2^{x-1}3^{n_0}k_0;
+    (2^{y-1}-1)2^{a_0}k_0' < 2^{y-1}3^{n_0}k_0;
   \]
   multiplying this around the cycle (with $L_1$ steps dropping out by
   Lemma~\ref{lem:perstep} and $\prod k_i$ canceling) immediately gives
-  $2^A(2^{x-1} -1)^h < 3^M(2^{x-1})^h$.
+  $2^A(2^{y-1} -1)^h < 3^M(2^{y-1})^h$.
 
-  If $n_0 \ge x$, then Lemma~\ref{lem:perstep}(b) gives
+  If $n_0 \ge y$, then Lemma~\ref{lem:perstep}(b) gives
   $(1-2^{-(n_0-1)})2^{a_0}k_0' < 3^{n_0}k_0$,
-  and $n_0 \ge x$ gives $1-2^{-(x-1)} \le 1-2^{-(n_0-1)}$.
+  and $n_0 \ge y$ gives $1-2^{-(y-1)} \le 1-2^{-(n_0-1)}$.
 
-  If $n_0 < x$, then the contrapositive of Lemma~\ref{lem:badarc} gives some
-  $j \in \{1, \ldots, h-1\}$ with $2^{T_j} - 2^{Q_j+1} \ge 2^{x-1}3^{Q_j}$.
+  If $n_0 < y$, then the contrapositive of Lemma~\ref{lem:badarc} gives some
+  $j \in \{1, \ldots, h-1\}$ with $2^{T_j} - 2^{Q_j+1} \ge 2^{y-1}3^{Q_j}$.
   Applying Lemma~\ref{lem:valleycoupled}(b) gives
   \[
     \Bigl(1 - \frac{3^{Q_j}}{2^{T_j}-2^{Q_j+1}}\Bigr)2^{a_0}k_0'
     < 3^{n_0}k_0,
   \]
-  and $\frac{3^{Q_j}}{2^{T_j}-2^{Q_j+1}} \le 2^{-(x-1)}$
-  yields $(2^{x-1}-1)2^{a_0}k_0' < 2^{x-1}3^{n_0}k_0$.
+  and $\frac{3^{Q_j}}{2^{T_j}-2^{Q_j+1}} \le 2^{-(y-1)}$
+  yields $(2^{y-1}-1)2^{a_0}k_0' < 2^{y-1}3^{n_0}k_0$.
 \end{proof}
 
 \subsection{Explicit cycle eliminations}
 
-Rhin~\cite{Rhin1987} proved (via Pad{\'e} approximants to linear forms in $\ln 2$ and $\ln 3$) the effective bound
+Rhin~\cite{Rhin1987} proved the effective bound
 \begin{equation}
 \label{eq:rhin}
   |A \ln 2 - M \ln 3| > A^{-13.3}
 \end{equation}
 for all integers $A \ge 2$ and $M \ge 1$. Simons and de Weger~\cite[Lemma~12]{SimonsDeWeger2005}
-write this as $|A\ln 2 - M\ln 3| > e^{-13.3(0.46057 + \ln M)}$ for $M \ge 1$,
+wrote this as $|A\ln 2 - M\ln 3| > e^{-13.3(0.46057 + \ln M)}$ for $M \ge 1$,
 which implies~\eqref{eq:rhin} whenever $A \ge \lceil M\log_2 3\rceil \ge 2$.
 
 Combined with $L_1$-contraction ($N > (2 - \log_2 3)(M-h) + h \approx 0.41504\,M$)
-and $x = \lfloor \frac{10\cdot 17^{h-1}}{27^h - 17^h} N \rfloor$,
+and $y = \lfloor \frac{10\cdot 17^{h-1}}{27^h - 17^h} N \rfloor$,
 Theorem~\ref{thm:generalh} yields an exponentially decaying upper bound
 \[
-  A \ln 2 - M \ln 3 < h \ln\!\Bigl(\frac{2^{x-1}}{2^{x-1}-1}\Bigr)
+  A \ln 2 - M \ln 3 < h \ln\!\Bigl(\frac{2^{y-1}}{2^{y-1}-1}\Bigr)
      \approx h \cdot 2^{-\kappa_h M},
   \qquad \kappa_h = \frac{10\cdot 17^{h-1}}{27^h - 17^h}(2 - \log_2 3) > 0.
 \]
-Let $p_j / q_j$ denote the $j$-th convergent of the continued-fraction expansion of $\log_2 3$.
+Let $p_j / q_j$ denote the $j$-th convergent of the continued-fraction expansion
+of $\log_2 3$ (the denominators $q_j$ form sequence \seqnum{A005664} in the OEIS).
 For every fixed $h \ge 1$, this exponential upper bound must eventually fall
 below the polynomial lower bound $A^{-13.3} \approx (M\log_2 3)^{-13.3}$;
 defining $M_{\max}(h)$ to be the largest integer $M$ at which~\eqref{eq:rhin}
@@ -830,23 +916,31 @@ Assuming~\eqref{eq:rhin}, $\Phi$ has no nontrivial cycles with
 \begin{proof}
 We consider the three values of $h$ in turn:
 \begin{itemize}[leftmargin=2em]
-  \item \emph{$h = 1$:} Combining~\eqref{eq:rhin} with Theorem~\ref{thm:cycleproduct}(a) and (c) forces $M \le 283$.
+  \item \emph{$h = 1$:} Combining~\eqref{eq:rhin}
+    with Theorem~\ref{thm:cycleproduct}(a) and (c) forces $M \le 283$.
     Finite verification of $2 \le M \le 283$ leaves only $M \in \{2, 3, 5\}$,
-    each of which is ruled out directly by small-cycle arithmetic.
-  \item \emph{$h = 2$:} Balancing Lemma~\ref{lem:valleycoupled}(b) against
+    each of which is ruled out by direct inspection of small-cycle composition
+    forms.
+  \item \emph{$h = 2$:} Let $n_1 \le n_2$ be the two higher-layer depths
+    (so $n_1 + n_2 = N$). Combining Lemma~\ref{lem:valleycoupled}(b) with
     Theorem~\ref{thm:cycleproduct}(a) at $n_1 \approx N / \log_2 6$ forces
     $M \le 859$. Letting $N_{\min}(M)$ be the smallest integer $N \le M$ satisfying
     the $L_1$-contraction bound $2^{2M - N - 2} < 3^{M - 2}$, we rule out all
     $4 \le M \le 859$ by combining Theorem~\ref{thm:cycleproduct}(b) with the
     verified lower bound $x_{\min} \ge 159$ (every odd $x \le 158$ reaches $1$
-    in at most $44$ steps) and a finite case split at $c = \lfloor 0.387 N_{\min}(M)\rfloor + 1$,
-    applying Lemma~\ref{lem:valleycoupled}(b) with $P=0$ to $n_1$ and
-    Lemma~\ref{lem:perstep}(b) to $n_2$.
+    in at most $44$ steps) and a finite case split
+    at $c = \lfloor 0.387 N_{\min}(M)\rfloor + 1$:
+    either $n_1 \ge c$, which contradicts Theorem~\ref{thm:cycleproduct}(a),
+    or $n_1\le c - 1$ and we
+    apply Lemma~\ref{lem:valleycoupled}(b) with $P=0$ to $n_1$ and
+    Lemma~\ref{lem:perstep}(b) to $n_2$ to reach a contradiction.
   \item \emph{$h = 3$:} Theorem~\ref{thm:generalh} and~\eqref{eq:rhin} force
     $M \le 1928$. All $6 \le M \le 1928$ are ruled out by combining
     Theorem~\ref{thm:cycleproduct}(b) with $x_{\min} \ge 640$ (every odd $x \le 639$
-    reaches $1$ in at most $52$ steps) together with Theorem~\ref{thm:generalh}.\qedhere
+    reaches $1$ in at most $52$ steps) together with Theorem~\ref{thm:generalh}.
 \end{itemize}
+All three finite case eliminations are machine-checked in Lean~4
+  (see Section~\ref{sec:formalization} and Table~\ref{tab:lean}).
 \end{proof}
 
 We can extend our $h$-step cycle bound by splitting the cycle into arcs that
@@ -856,14 +950,14 @@ Hercher~\cite[Theorem~21 and Lemma~22]{Hercher2023} uses.
 \begin{theorem}[Arc-Partition Mixed ($x_{\min}, y$) Cycle Bound]
   \label{thm:arcmixed}
   For a nontrivial cycle of $\Phi$ with odd elements $x_i \ge x_{\min} \ge 1$,
-  integers $h_2 \ge 1$, $b_{\max} \ge 0$, and $y \ge 2$ with $h \le h_2 + b_{\max}$,
+  integers $h_2 \ge 1$, $B \ge 0$, and $y \ge 2$ with $h \le h_2 + B$,
   and
   \[
-    ((27^{h_2}-17^{h_2}) + 10 \cdot 17^{h_2 - 1}b_{\max})y \le 10 \cdot 17^{h_2 - 1}N,
+    \bigl((27^{h_2}-17^{h_2}) + 10 \cdot 17^{h_2 - 1}B\bigr)y \le 10 \cdot 17^{h_2 - 1}N,
   \]
   we have that
   \[
-    2^Ax_{\min}^{b_{\max}}(2^{y-1}-1)^h < 3^M(x_{\min}+2)^{b_{\max}}(2^{y-1})^h.
+    2^Ax_{\min}^{B}(2^{y-1}-1)^h < 3^M(x_{\min}+2)^{B}(2^{y-1})^h.
   \]
 \end{theorem}
 
@@ -873,32 +967,33 @@ Hercher~\cite[Theorem~21 and Lemma~22]{Hercher2023} uses.
   Lemma~\ref{lem:badarc}), giving a factor of $2^{y-1}/(2^{y-1}-1)$, and
   \emph{bad} otherwise, giving a factor of $(x_{\min}+2)/x_{\min}$.
 
-  If there are $b \ge b_{\max}+1$ bad visits, cut the cycle at them into $b$
+  If there are $b \ge B+1$ bad visits, cut the cycle at them into $b$
   disjoint arcs of lengths $L_1, \ldots, L_b \ge 1$
-  ($\sum L_r = h$, so each $L_r \le h - b + 1 \le h_2$).
-  Apply Lemma~\ref{lem:badarc} to each arc $r$, multiply by $17^{h_2-L_r}$, and
-  sum over $r=1, \ldots, b$ to obtain
+  ($\sum L_i = h$, so each $L_i \le h - b + 1 \le h_2$).
+  Apply Lemma~\ref{lem:badarc} to each arc $i$, multiply by $17^{h_2-L_i}$, and
+  sum over $i=1, \ldots, b$ to obtain
   \[
-    10 \cdot 17^{h_2 -1 }N < \sum_{r=1}^bw(L_r)y,\qquad
-    w(L) := 17^{h_2-L}(27^L-17^L) = 17^{h_2}\bigl((27/17)^L - 1\bigr).
+    10 \cdot 17^{h_2 -1 }N < \sum_{i=1}^bw(L_i)y,
   \]
+  where $w(L) = 17^{h_2-L}(27^L-17^L) = 17^{h_2}\bigl((27/17)^L - 1\bigr)$.
   Because $L \mapsto (27/17)^L - 1$ is strictly convex with $w(0) = 0$, the first
   differences $w(L+1) - w(L)$ are strictly increasing in $L$, which implies
   $w(a) + w(c) \le w(a+c-1) + w(1)$ for $a, c \ge 1$ and $w(L) + w(1) \le w(L+1)$.
   Iterating these inequalities gives
-  \[
-    \sum_{r=1}^b w(L_r) \le w(h - b + 1) + (b-1)w(1) \le w(h_2) + b_{\max}w(1)
-    = (27^{h_2}-17^{h_2}) + 10 \cdot 17^{h_2-1}b_{\max},
-  \]
+  \begin{align*}
+    \sum_{i=1}^b w(L_i) &\le w(h - b + 1) + (b-1)w(1) \\
+                        &\le w(h_2) + B w(1)
+                         = (27^{h_2}-17^{h_2}) + 10 \cdot 17^{h_2-1}B,
+  \end{align*}
   contradicting the hypothesis.
 
-  Thus $b\le b_{\max}$. Multiplying the $b$ bad-visit bounds and $h-b$ good-visit bounds
+  Thus $b \le B$. Multiplying the $b$ bad-visit bounds and $h-b$ good-visit bounds
   around the cycle gives
   \[
     2^Ax_{\min}^b(2^{y-1}-1)^{h-b} < 3^M(x_{\min}+2)^b(2^{y-1})^{h-b}.
   \]
-  Multiplying the left-hand side by $x_{\min}^{b_{\max}-b}(2^{y-1}-1)^b$ and the
-  right-hand side by the larger quantity $(x_{\min}+2)^{b_{\max}-b}(2^{y-1})^b$ yields the result.
+  Multiplying the left-hand side by $x_{\min}^{B-b}(2^{y-1}-1)^b$ and the
+  right-hand side by the larger quantity $(x_{\min}+2)^{B-b}(2^{y-1})^b$ yields the result.
 \end{proof}
 
 \begin{corollary}[No $h \le 88$ Cycles]
@@ -917,12 +1012,12 @@ Hercher~\cite[Theorem~21 and Lemma~22]{Hercher2023} uses.
   $M \ge M_0 = 72{,}057{,}431{,}991$.
 
   We then iterate 7 further rounds (8 rounds total including $M_0$) using
-  Theorem~\ref{thm:arcmixed} with the parameters $(h_2, b_{\max}, y)$ listed in
-  Table~\ref{tab:bootstrap} (each satisfying $h_2 + b_{\max} = 88 \ge h$).
-  At each round $r \in \{1, \ldots, 7\}$, the previous lower bound $M \ge M_{r-1}$
+  Theorem~\ref{thm:arcmixed} with the parameters $(h_2, B, y)$ listed in
+  Table~\ref{tab:bootstrap} (each satisfying $h_2 + B = 88 \ge h$).
+  At each round $i \in \{1, \ldots, 7\}$, the previous lower bound $M \ge M_{i-1}$
   combined with $L_1$-contraction ($17N > 7M$) verifies the depth inequality of
   Theorem~\ref{thm:arcmixed}, shrinking the interval for $A/M$ and yielding
-  $M \ge M_r$ via Hercher~\cite[Lemma~22]{Hercher2023}. At round $7$ (where $b_{\max}=0$),
+  $M \ge M_i$ via Hercher~\cite[Lemma~22]{Hercher2023}. At round $7$ (where $B=0$),
   we obtain $M \ge M_7 = 5{,}225{,}419{,}486{,}637{,}257{,}521{,}420{,}827 \approx 5.225 \times 10^{24}$.
 
   On the other hand, Theorem~\ref{thm:generalh} together with~\eqref{eq:rhin}
@@ -935,7 +1030,7 @@ Hercher~\cite[Theorem~21 and Lemma~22]{Hercher2023} uses.
 \footnotesize
 \begin{tabular}{@{}rrrrr@{}}
 \toprule
-Round $r$ & $h_2$ & $b_{\max}$ & $y$ & Lower bound $M_r$ \\
+Round $i$ & $h_2$ & $B$ & $y$ & Lower bound $M_i$ \\
 \midrule
 $0$ & --- & --- & --- & $72{,}057{,}431{,}991$ \\
 $1$ & $41$ & $47$ & $101$ & $1{,}882{,}012{,}007{,}945{,}416$ \\
@@ -948,7 +1043,7 @@ $7$ & $88$ & $0$ & $103$ & $5{,}225{,}419{,}486{,}637{,}257{,}521{,}420{,}827$ \
 \bottomrule
 \end{tabular}
 \end{center}
-\caption{Parameters and resulting lower bounds $M \ge M_r$ for the 8-round continued-fraction bootstrap in Corollary~\ref{cor:h88}.}
+\caption{Parameters and resulting lower bounds $M \ge M_i$ for the 8-round continued-fraction bootstrap in Corollary~\ref{cor:h88}.}
 \label{tab:bootstrap}
 \end{table}
 
@@ -959,7 +1054,7 @@ $7$ & $88$ & $0$ & $103$ & $5{,}225{,}419{,}486{,}637{,}257{,}521{,}420{,}827$ \
 
 \begin{remark}[Comparison with Hercher (2023)]
 Hercher~\cite{Hercher2023} eliminated all Simons--de Weger $m$-cycles with $m \le 91$,
-  which is stronger than Corollary~\ref{cor:h88} whenever $m \le 91$.
+  which is stronger than Corollary~\ref{cor:h88} whenever $89 \le m \le 91$.
 However, since $m$ can be arbitrarily larger than $h$
   (Proposition~\ref{prop:parityhsdw} and Remark~\ref{rem:sdwvshr}),
   Hercher's bound does not cover cycles with $h \le 88$ and $m \ge 92$.
@@ -983,8 +1078,7 @@ All results in this paper (as indexed in Table~\ref{tab:lean}) are formalized in
 The repository compiles cleanly across 18 modules (40 Lake build jobs, 0 warnings,
   0 \texttt{sorry}s). The 11 modules indexed in Table~\ref{tab:lean} cover all results
   of this paper; the remaining modules in the repository formalize additional
-  combinatorial, $p$-adic duality, and $\Omega(N^{2/3})$ density properties of the
-  layer-induced map $\Phi$.
+  combinatorial, $p$-adic, and density properties of the layer-induced map $\Phi$.
 
 \begin{table}[htb]
 \begin{center}
@@ -1035,19 +1129,13 @@ For Corollaries~\ref{cor:h123} and~\ref{cor:h88}, the external analytic bounds
 \section{Acknowledgments}
 \label{sec:acknowledgments}
 
-The layer-induced Collatz framework, original conjecture ledger, and research
-direction are the author's.
-AI research and formalization assistants (primarily Google Antigravity /
-Gemini) were used extensively to explore proof strategies, construct and debug
-the Lean~4 formalization, write the numerical verification script, and assist
-in drafting and editing this manuscript.
-All main theorems (modulo the explicitly stated external analytic bounds of
-Rhin~\cite{Rhin1987} and Barina~\cite{Barina2025}) are independently
-machine-checked by the Lean~4 kernel with zero \texttt{sorry}s and zero
-external library dependencies.
-The author has reviewed the formal statements, verification script, and
-manuscript prose, and retains full responsibility for all claims and any
-remaining errors.
+The layer-induced Collatz framework and research direction are the author's.
+AI research and formalization assistants (Google Antigravity / Gemini)
+were used extensively to explore proof strategies, construct and debug
+the Lean~4 formalization, write the numerical verification script, and
+assist with typographical and formatting issues in the manuscript.
+The author has reviewed the formal statements and verification script,
+and retains full responsibility for all claims and any remaining errors.
 
 \begin{thebibliography}{10}
 
@@ -1057,7 +1145,7 @@ D. Barina, Improved verification limit for the convergence of the Collatz
 
 \bibitem{Hercher2023}
 C. Hercher, There are no Collatz-$m$-cycles with $m \le 91$, {\em J. Integer
-  Sequences} {\bf 26} (2023), Article 23.3.5.
+  Seq.} {\bf 26} (2023), Article 23.3.5.
 
 \bibitem{Rhin1987}
 G. Rhin, Approximants de Pad{\'e} et mesures effectives d'irrationalit{\'e},
@@ -1095,7 +1183,8 @@ R. Terras, A stopping time problem on the positive integers, {\em Acta Arith.}
 \bigskip
 
 \noindent
-(Concerned with sequence \seqnum{A125857}.)
+(Concerned with sequences \seqnum{A005664}, \seqnum{A086893},
+\seqnum{A125857}, and \seqnum{A303611}.)
 
 \bigskip
 \hrule
